@@ -88,4 +88,4 @@ GEMINI_API_KEY=your_gemini_api_key
 
 ## ⚖️ License
 
-This project is proprietary. All rights reserved.
+Licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). You may read, learn from and use this code for noncommercial purposes; commercial use is not permitted.
