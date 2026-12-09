@@ -4,7 +4,7 @@ from datetime import date, timedelta
 
 import pytest
 from jose import jwt
-from sqlalchemy import select, update
+from sqlalchemy import select
 
 from backend import gamification_service
 from backend.config import Settings
@@ -107,13 +107,60 @@ async def test_input_bounds(client, token):
     assert r.status_code == 422
 
 
+PNG_BYTES = b"\x89PNG\r\n\x1a\n" + b"\x00" * 16
+
+
+async def test_upload_rejects_content_type_spoofing(client, token):
+    r = await client.post("/api/solver/solve", files={"file": ("a.png", b"<html>not an image</html>", "image/png")}, headers=auth(token))
+    assert r.status_code == 415
+    # Bildirilen tür ile gerçek içerik uyuşmalı
+    r = await client.post("/api/solver/solve", files={"file": ("a.jpg", PNG_BYTES, "image/jpeg")}, headers=auth(token))
+    assert r.status_code == 415
+    quotas = (await client.get("/api/profile/", headers=auth(token))).json()["quotas"]
+    assert quotas["image_upload_count"] == 0
+
+
+def test_sniff_image_type():
+    from backend.upload_utils import sniff_image_type
+    assert sniff_image_type(b"\xff\xd8\xff\xe0" + b"0" * 8) == "image/jpeg"
+    assert sniff_image_type(PNG_BYTES) == "image/png"
+    assert sniff_image_type(b"RIFF\x00\x00\x00\x00WEBPVP8 ") == "image/webp"
+    assert sniff_image_type(b"\x00\x00\x00\x18ftypheic" + b"0" * 8) == "image/heic"
+    assert sniff_image_type(b"GIF89a....") is None
+
+
+async def test_logout_revokes_existing_tokens(client, token):
+    other = (await client.post("/api/auth/login", json={"email": "a@example.com", "password": "password123"})).json()["access_token"]
+    assert (await client.get("/api/profile/", headers=auth(token))).status_code == 200
+    assert (await client.post("/api/auth/logout", headers=auth(token))).status_code == 204
+    assert (await client.get("/api/profile/", headers=auth(token))).status_code == 401
+    assert (await client.get("/api/profile/", headers=auth(other))).status_code == 401
+    # Yeniden giriş yeni, geçerli bir token verir
+    fresh = (await client.post("/api/auth/login", json={"email": "a@example.com", "password": "password123"})).json()["access_token"]
+    assert (await client.get("/api/profile/", headers=auth(fresh))).status_code == 200
+
+
+async def test_cleanup_old_quotas_removes_only_stale_rows(client, token):
+    from backend.database import cleanup_old_quotas
+    from backend.timeutil import today
+
+    async with async_session_maker() as s:
+        s.add(Quota(user_id=1, date=today() - timedelta(days=5)))
+        s.add(Quota(user_id=1, date=today()))
+        await s.commit()
+    await cleanup_old_quotas()
+    async with async_session_maker() as s:
+        dates = [q.date for q in (await s.execute(select(Quota))).scalars()]
+    assert dates == [today()]
+
+
 async def test_upload_validation(client, token):
     r = await client.post("/api/solver/solve", files={"file": ("a.txt", b"hello", "text/plain")}, headers=auth(token))
     assert r.status_code == 415
     big = io.BytesIO(b"0" * (5 * 1024 * 1024 + 10))
     r = await client.post("/api/solver/solve", files={"file": ("a.png", big, "image/png")}, headers=auth(token))
     assert r.status_code == 413
-    r = await client.post("/api/solver/solve", files={"file": ("a.png", b"\x89PNG", "image/png")}, headers=auth(token))
+    r = await client.post("/api/solver/solve", files={"file": ("a.png", PNG_BYTES, "image/png")}, headers=auth(token))
     assert r.status_code == 200
     assert set(r.json()) == {"solution", "xp_notification"}
     # Reddedilen yüklemeler kota harcamamalı

@@ -8,7 +8,6 @@ os.environ["SECRET_KEY"] = "test-secret-key-that-is-long-enough-0123456789"
 os.environ["GEMINI_API_KEY"] = "DUMMY_KEY"  # demo mod: gerçek Gemini çağrısı yapılmaz
 
 import httpx
-import pytest
 import pytest_asyncio
 
 from backend.database import Base, engine

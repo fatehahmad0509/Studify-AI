@@ -32,5 +32,9 @@ async def get_current_user(token: str = Depends(oauth2_scheme), db: AsyncSession
     
     if user is None:
         raise credentials_exception
+
+    # Çıkış yapılmış (token_version artmış) tokenlar geçersizdir.
+    if payload.get("tv", 0) != (user.token_version or 0):
+        raise credentials_exception
         
     return user

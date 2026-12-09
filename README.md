@@ -73,7 +73,7 @@ cp .env.example .env               # ardından .env dosyasını doldurun
 | `SECRET_KEY` | **Zorunlu**, en az 32 karakter. `python -c "import secrets; print(secrets.token_urlsafe(48))"` ile üretin. Zayıf/eksik değerle uygulama başlamaz. |
 | `DATABASE_URL` | `postgresql+asyncpg://kullanici:parola@host/veritabani` (`postgres://` ve `postgresql://` da kabul edilir; `?sslmode=...` gibi parametreler yok sayılır). |
 | `DATABASE_SSL` | Varsayılan `true`. Yerel SSL'siz PostgreSQL için `false` yapın. |
-| `GEMINI_API_KEY` | Boş/`DUMMY_KEY` bırakılırsa uygulama demo yanıtları döndürür. |
+| `GEMINI_API_KEY` | Boş, `DUMMY_KEY` veya `your_gemini_api_key` bırakılırsa uygulama demo yanıtları döndürür. |
 | `CORS_ORIGINS` | İsteğe bağlı. Frontend başka bir origin'den servis edilecekse JSON listesi olarak verin; varsayılan: CORS kapalı. |
 
 Çalıştırma (**repo kök dizininden**):
@@ -100,10 +100,12 @@ Testler geçici bir SQLite veritabanı ve demo Gemini modu kullanır; gerçek a�
 ## 🔒 Güvenlik notları
 
 *   Giriş denemeleri e-posta başına 15 dakikada 10 başarısız deneme ile sınırlıdır. Sınırlayıcı bellek içidir (tek süreç); birden fazla instance varsa IP bazlı sınırlamayı reverse proxy'de yapın.
-*   JWT, tarayıcıda `localStorage`'da tutulur ve 24 saat geçerlidir; iptal mekanizması yoktur.
+*   JWT, tarayıcıda `localStorage`'da tutulur ve 24 saat geçerlidir. "Çıkış" düğmesi `POST /api/auth/logout` ile kullanıcının tüm mevcut tokenlarını sunucuda geçersiz kılar (`users.token_version`); tek tek token iptali veya parola değişiminde otomatik iptal yoktur.
+*   Yüklenen resimlerin türü yalnızca `Content-Type` başlığına göre değil, dosya başlığındaki magic byte'lara göre de doğrulanır (JPEG, PNG, WEBP, HEIC/HEIF).
+*   Eski günlük kota satırları açılışta ve her 6 saatte bir silinir.
 *   Kayıt sırasında e-posta kullanımda ise 400 döner (e-posta doğrulaması yoktur).
 *   `backend/requirements.txt` içinde `bcrypt==3.2.0` sabitlenmiştir (passlib 1.7.4 uyumu).
-*   Şema değişiklikleri için migration aracı yoktur; `init_db` yalnızca eksik tabloları ve `users` sütunlarını ekler.
+*   Şema değişiklikleri için migration aracı yoktur; `init_db` yalnızca eksik tabloları ve `users` sütunlarını ekler (mevcut veritabanlarında `token_version` sütunu açılışta otomatik eklenir; yalnızca PostgreSQL).
 
 ---
 

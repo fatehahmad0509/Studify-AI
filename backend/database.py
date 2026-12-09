@@ -47,6 +47,7 @@ _USER_COLUMNS = {
     "level": "INTEGER DEFAULT 1",
     "streak_count": "INTEGER DEFAULT 0",
     "last_action_date": "DATE",
+    "token_version": "INTEGER NOT NULL DEFAULT 0",
 }
 
 
@@ -59,5 +60,12 @@ async def init_db():
             # Gerçek hatalar artık yutulmuyor; IF NOT EXISTS zaten tekrar çalıştırmayı güvenli yapar.
             for column, ddl in _USER_COLUMNS.items():
                 await conn.execute(text(f"ALTER TABLE users ADD COLUMN IF NOT EXISTS {column} {ddl}"))
-        # Eski kota satırlarını istek başına değil, açılışta bir kez temizle.
+    await cleanup_old_quotas()
+
+
+async def cleanup_old_quotas() -> None:
+    """Eski kota satırlarını siler (açılışta ve arka planda periyodik olarak çalışır)."""
+    from .models import Quota
+
+    async with engine.begin() as conn:
         await conn.execute(delete(Quota).where(Quota.date < today() - timedelta(days=2)))

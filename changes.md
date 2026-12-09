@@ -8,3 +8,11 @@
 - A11Y-001: Viewport'ta zoom engeli kaldırıldı.
 - Temizlik: ölü CSS sınıfları, kullanılmayan `SW_VERSION`, yanıltıcı "Plus'a yükseltin" metni ve `API_BASE` yorumu.
 - Testler: `tests/test_api.py` içine 2 regresyon testi eklendi. Sonuç: 19 passed.
+
+## 2026-12-09 — Denetim raporu düzeltmeleri
+- SEC-C: Çıkışta JWT iptali. `users.token_version` sütunu, JWT'de `tv` talebi, `POST /api/auth/logout`; sürümü uyuşmayan tokenlar 401 alır (`models.py`, `database.py`, `dependencies.py`, `routes/auth_routes.py`, `frontend/index.html`). Not: CSP'deki `script-src 'unsafe-inline'` kaldırılmadı (inline script/onclick'ler yeniden yazılmalı).
+- SEC-D: Resim yüklemede magic byte doğrulaması ve bildirilen türle uyum kontrolü (`backend/upload_utils.py`).
+- BUG-A: Eski kota satırları 6 saatte bir arka plan görevi ile temizleniyor (`backend/main.py`, `backend/database.py`).
+- DOC-001: Boş / yer tutucu `GEMINI_API_KEY` artık demo modu (`backend/gemini_service.py`); README güncellendi.
+- Temizlik: `.gitignore`'daki ölü `!env.example`, kullanılmayan 5 HTML `id`.
+- Testler: 4 yeni test (logout iptali, tür sahteciliği, magic byte, kota temizliği). Sonuç: 23 passed.

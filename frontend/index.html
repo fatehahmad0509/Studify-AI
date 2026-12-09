@@ -2004,8 +2004,8 @@ body {
         <div class="auth-card">
             <!-- Giriş / Kayıt Sekmeleri -->
             <div class="auth-tabs">
-                <button class="auth-tab active" data-auth-tab="login" id="auth-tab-login">Giriş Yap</button>
-                <button class="auth-tab" data-auth-tab="register" id="auth-tab-register">Kayıt Ol</button>
+                <button class="auth-tab active" data-auth-tab="login">Giriş Yap</button>
+                <button class="auth-tab" data-auth-tab="register">Kayıt Ol</button>
             </div>
 
             <!-- Hata Mesajı -->
@@ -2158,8 +2158,8 @@ body {
                     <span class="gen-tab-label">İÇERİK TİPİ</span>
                 </div>
                 <div class="auth-tabs" style="margin-bottom: 14px;">
-                    <button class="auth-tab active" data-summary-tab="url" id="summary-tab-url">Video URL</button>
-                    <button class="auth-tab" data-summary-tab="text" id="summary-tab-text">Metin</button>
+                    <button class="auth-tab active" data-summary-tab="url">Video URL</button>
+                    <button class="auth-tab" data-summary-tab="text">Metin</button>
                 </div>
 
                 <div id="summary-url-input-area">
@@ -2426,7 +2426,7 @@ body {
 
     <div style="width: 100%; max-width: 340px; margin-bottom: 24px;">
         <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 6px;" id="flip-title">Yapay Zeka Tarafından Üretilen Kartlar</h2>
-        <p style="color: var(--text-secondary); font-size: 0.85rem;" id="flip-subtitle">Çevirmek ve cevabı görmek için karta dokun</p>
+        <p style="color: var(--text-secondary); font-size: 0.85rem;">Çevirmek ve cevabı görmek için karta dokun</p>
     </div>
 
     <div class="flip-container" id="flip-container">
@@ -2778,7 +2778,7 @@ body {
             $('coach-clear-btn').addEventListener('click', () => this.clearChat());
 
             // Profil
-            $('logout-btn').addEventListener('click', () => this.logout());
+            $('logout-btn').addEventListener('click', () => this.logoutAndRevoke());
 
             // Kota modal
             $('quota-modal-close').addEventListener('click', () => {
@@ -2848,6 +2848,19 @@ body {
                 btn.disabled = false;
                 btn.innerHTML = '<span>Kayıt Ol</span>';
             }
+        },
+
+        /** Kullanıcı çıkışı: önce sunucuda tokenları geçersiz kıl (başarısız olsa da yerel çıkış yapılır) */
+        async logoutAndRevoke() {
+            const token = localStorage.getItem(CONFIG.TOKEN_KEY);
+            if (token) {
+                try {
+                    await fetch(CONFIG.API_BASE + '/auth/logout', { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } });
+                } catch (e) {
+                    console.warn('Sunucu çıkışı başarısız:', e);
+                }
+            }
+            this.logout();
         },
 
         logout() {

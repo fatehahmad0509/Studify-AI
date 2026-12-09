@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import os
 from contextlib import asynccontextmanager
@@ -8,7 +9,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from .config import get_settings
-from .database import engine, init_db
+from .database import cleanup_old_quotas, engine, init_db
 from .gemini_service import AIContentError, AIServiceError
 from .routes import auth_routes, coach_routes, flashcard_routes, profile_routes, quiz_routes, solver_routes, summary_routes
 
@@ -16,12 +17,27 @@ logger = logging.getLogger("studify")
 settings = get_settings()
 
 
+QUOTA_CLEANUP_INTERVAL = 6 * 60 * 60  # saniye
+
+
+async def _quota_cleanup_loop():
+    """Uzun süre açık kalan sunucularda eski kota satırlarının birikmesini önler."""
+    while True:
+        await asyncio.sleep(QUOTA_CLEANUP_INTERVAL)
+        try:
+            await cleanup_old_quotas()
+        except Exception:
+            logger.exception("Kota temizliği başarısız")
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Uygulama başlarken tabloları oluştur
     await init_db()
+    cleanup_task = asyncio.create_task(_quota_cleanup_loop())
     yield
-    # Uygulama kapanırken bağlantıları temizle
+    # Uygulama kapanırken arka plan görevini durdur ve bağlantıları temizle
+    cleanup_task.cancel()
     await engine.dispose()
 
 

@@ -1,11 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import func
+from sqlalchemy import func, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 
 from ..auth import create_access_token, hash_password, verify_password
 from ..database import get_db
+from ..dependencies import get_current_user
 from ..models import User
 from ..rate_limit import login_limiter
 from ..schemas import TokenResponse, UserLogin, UserRegister
@@ -33,7 +34,7 @@ async def register(user_in: UserRegister, db: AsyncSession = Depends(get_db)):
         raise HTTPException(status_code=400, detail="Bu e-posta adresi zaten kullanımda.")
     await db.refresh(new_user)
 
-    access_token = create_access_token(data={"sub": str(new_user.id)})
+    access_token = create_access_token(data={"sub": str(new_user.id), "tv": new_user.token_version or 0})
     return {"access_token": access_token, "token_type": "bearer", "user": new_user}
 
 
@@ -58,5 +59,13 @@ async def login(user_in: UserLogin, db: AsyncSession = Depends(get_db)):
         )
 
     login_limiter.reset(email)
-    access_token = create_access_token(data={"sub": str(user.id)})
+    access_token = create_access_token(data={"sub": str(user.id), "tv": user.token_version or 0})
     return {"access_token": access_token, "token_type": "bearer", "user": user}
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+async def logout(current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    """Kullanıcının tüm mevcut tokenlarını geçersiz kılar."""
+    await db.execute(
+        update(User).where(User.id == current_user.id).values(token_version=func.coalesce(User.token_version, 0) + 1)
+    )

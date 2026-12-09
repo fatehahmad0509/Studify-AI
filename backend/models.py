@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Text, DateTime, Date, ForeignKey, UniqueConstraint
+from sqlalchemy import Column, Integer, String, DateTime, Date, ForeignKey, UniqueConstraint
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from .database import Base
@@ -17,6 +17,9 @@ class User(Base):
     level = Column(Integer, default=1)
     streak_count = Column(Integer, default=0)
     last_action_date = Column(Date, nullable=True)
+
+    # Çıkışta artırılır; sürümü uyuşmayan eski JWT'ler reddedilir.
+    token_version = Column(Integer, nullable=False, default=0, server_default="0")
 
     quotas = relationship("Quota", back_populates="user", cascade="all, delete-orphan")
 
