@@ -18,6 +18,11 @@ class Settings(BaseSettings):
     database_ssl: bool = True
     # Frontend başka bir origin'den servis edilirse: CORS_ORIGINS=["https://ornek.com"]
     cors_origins: list[str] = []
+    # Uygulama kaç reverse proxy'nin arkasında? 0 = proxy yok (doğrudan bağlantı IP'si kullanılır).
+    # Render gibi tek proxy'li ortamlarda TRUSTED_PROXY_HOPS=1 yapın; X-Forwarded-For sondan okunur.
+    trusted_proxy_hops: int = 0
+    # Aynı IP'den saatte en fazla kaç kayıt denemesi yapılabilir.
+    register_max_per_hour: int = 5
 
     @field_validator("secret_key")
     @classmethod

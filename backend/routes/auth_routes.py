@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import func, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -8,14 +8,23 @@ from ..auth import create_access_token, hash_password, verify_password
 from ..database import get_db
 from ..dependencies import get_current_user
 from ..models import User
-from ..rate_limit import login_limiter
+from ..config import get_settings
+from ..rate_limit import client_ip, login_limiter, register_limiter
 from ..schemas import TokenResponse, UserLogin, UserRegister
 
 router = APIRouter()
 
 
 @router.post("/register", response_model=TokenResponse)
-async def register(user_in: UserRegister, db: AsyncSession = Depends(get_db)):
+async def register(user_in: UserRegister, request: Request, db: AsyncSession = Depends(get_db)):
+    ip = client_ip(request, get_settings().trusted_proxy_hops)
+    if register_limiter.is_blocked(ip):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Bu bağlantıdan çok fazla kayıt denemesi yapıldı. Lütfen daha sonra tekrar deneyin.",
+        )
+    register_limiter.record_failure(ip)
+
     email = user_in.email.lower()
     result = await db.execute(select(User).where(func.lower(User.email) == email))
     if result.scalars().first():

@@ -1,6 +1,8 @@
 import time
 from collections import defaultdict, deque
 
+from .config import get_settings
+
 
 class FailureLimiter:
     """Anahtar başına son `window` saniyedeki başarısız denemeleri sayan basit bellek-içi sınırlayıcı.
@@ -45,4 +47,16 @@ class FailureLimiter:
         self._hits.pop(key, None)
 
 
+def client_ip(request, trusted_proxy_hops: int) -> str:
+    """İstemci IP'si. Proxy arkasındaysa X-Forwarded-For'un sondan N. girdisi (proxy'nin eklediği) kullanılır;
+    soldaki girdiler istemci tarafından sahtelenebildiği için güvenilmez."""
+    if trusted_proxy_hops > 0:
+        parts = [p.strip() for p in request.headers.get("x-forwarded-for", "").split(",") if p.strip()]
+        if len(parts) >= trusted_proxy_hops:
+            return parts[-trusted_proxy_hops]
+    return request.client.host if request.client else "unknown"
+
+
 login_limiter = FailureLimiter(max_failures=10, window=15 * 60)
+# Her kayıt denemesi sayılır (başarılı olsun olmasın); sınırsız hesap açıp kota atlatmayı engeller.
+register_limiter = FailureLimiter(max_failures=get_settings().register_max_per_hour, window=60 * 60)

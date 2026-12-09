@@ -302,3 +302,19 @@ def test_failure_limiter_sweeps_stale_keys(monkeypatch):
     now[0] += 120  # pencere doldu; bir daha sorgulanmayan anahtarlar bellekte kalmamalı
     limiter.record_failure("yeni@example.com")
     assert list(limiter._hits) == ["yeni@example.com"]
+
+
+async def test_register_rate_limit_per_ip(client):
+    for i in range(5):
+        await register(client, email=f"u{i}@example.com")
+    r = await client.post("/api/auth/register", json={"email": "u9@example.com", "password": "password123", "display_name": "X"})
+    assert r.status_code == 429
+
+
+async def test_client_ip_uses_trusted_forwarded_entry():
+    from types import SimpleNamespace
+    from backend.rate_limit import client_ip
+    req = SimpleNamespace(headers={"x-forwarded-for": "6.6.6.6, 1.2.3.4"}, client=SimpleNamespace(host="10.0.0.1"))
+    assert client_ip(req, 0) == "10.0.0.1"
+    assert client_ip(req, 1) == "1.2.3.4"  # sahte soldaki girdi yok sayılır
+    assert client_ip(SimpleNamespace(headers={}, client=SimpleNamespace(host="10.0.0.1")), 1) == "10.0.0.1"

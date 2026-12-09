@@ -20,3 +20,5 @@
 ## 2026-12-09 — Doküman/arayüz tutarlılığı
 - DOC-001: Kota doldu penceresindeki var olmayan "Plus Plan'a yükseltin" yönlendirmesi kaldırıldı (`frontend/index.html`). README'de yükseltme akışı olmadığı yazıyor.
 - Testler: arayüz metni değişikliği; backend testleri etkilenmedi (önceki çalıştırma: 23 passed, bu değişiklikten sonra yeniden çalıştırılmadı).
+
+- SEC-001: `POST /api/auth/register` için IP başına saatlik sınır (varsayılan 5). `TRUSTED_PROXY_HOPS` ile proxy arkasında `X-Forwarded-For` sondan okunur (`backend/rate_limit.py`, `config.py`, `routes/auth_routes.py`). Testler: 2 yeni test, toplam 25 passed.
