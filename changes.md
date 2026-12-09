@@ -16,3 +16,7 @@
 - DOC-001: Boş / yer tutucu `GEMINI_API_KEY` artık demo modu (`backend/gemini_service.py`); README güncellendi.
 - Temizlik: `.gitignore`'daki ölü `!env.example`, kullanılmayan 5 HTML `id`.
 - Testler: 4 yeni test (logout iptali, tür sahteciliği, magic byte, kota temizliği). Sonuç: 23 passed.
+
+## 2026-12-09 — Doküman/arayüz tutarlılığı
+- DOC-001: Kota doldu penceresindeki var olmayan "Plus Plan'a yükseltin" yönlendirmesi kaldırıldı (`frontend/index.html`). README'de yükseltme akışı olmadığı yazıyor.
+- Testler: arayüz metni değişikliği; backend testleri etkilenmedi (önceki çalıştırma: 23 passed, bu değişiklikten sonra yeniden çalıştırılmadı).

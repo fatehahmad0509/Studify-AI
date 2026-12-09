@@ -3598,7 +3598,7 @@ body {
                 const limit = Number.isFinite(Number(data.limit)) ? Number(data.limit) : '?';
                 $('quota-modal-text').innerHTML =
                     `Günlük ${featureName} limitinizi doldurdunuz (Limit: ${limit}/gün).<br>` +
-                    (data.plan_type !== 'PLUS' ? 'Daha fazla kullanım için Plus Plan\'a yükseltin!' : 'Yarın tekrar deneyebilirsiniz.');
+                    'Limitiniz yarın sıfırlanır, lütfen yarın tekrar deneyin.';
                 $('quota-modal').classList.add('active');
             } else {
                 const msg = err?.data?.detail || err?.data || 'Bir hata oluştu.';
