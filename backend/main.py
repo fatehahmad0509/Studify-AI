@@ -1,11 +1,20 @@
-from contextlib import asynccontextmanager
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
+import logging
 import os
+from contextlib import asynccontextmanager
 
-from .database import engine, Base, init_db
-from .routes import auth_routes, flashcard_routes, solver_routes, summary_routes, quiz_routes, coach_routes, profile_routes
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+
+from .config import get_settings
+from .database import engine, init_db
+from .gemini_service import AIContentError, AIServiceError
+from .routes import auth_routes, coach_routes, flashcard_routes, profile_routes, quiz_routes, solver_routes, summary_routes
+
+logger = logging.getLogger("studify")
+settings = get_settings()
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -15,16 +24,54 @@ async def lifespan(app: FastAPI):
     # Uygulama kapanırken bağlantıları temizle
     await engine.dispose()
 
+
 app = FastAPI(title="Studify API", lifespan=lifespan)
 
-# CORS Ayarları
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+# Frontend aynı origin'den servis edildiği için CORS varsayılan olarak kapalıdır.
+# Başka bir origin gerekiyorsa CORS_ORIGINS ortam değişkeniyle açıkça izin verin.
+if settings.cors_origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_credentials=False,  # kimlik doğrulama Authorization başlığıyla yapılır
+        allow_methods=["GET", "POST"],
+        allow_headers=["Authorization", "Content-Type"],
+    )
+
+CSP = (
+    "default-src 'self'; "
+    "script-src 'self' 'unsafe-inline'; "
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+    "font-src https://fonts.gstatic.com; "
+    "img-src 'self' data:; "
+    "connect-src 'self'; "
+    "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 )
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("Content-Security-Policy", CSP)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    return response
+
+
+@app.exception_handler(AIContentError)
+async def ai_content_error_handler(request: Request, exc: AIContentError):
+    return JSONResponse(status_code=400, content={"detail": str(exc)})
+
+
+@app.exception_handler(AIServiceError)
+async def ai_service_error_handler(request: Request, exc: AIServiceError):
+    logger.warning("AI servis hatası: %s (%r)", exc, exc.__cause__)
+    return JSONResponse(
+        status_code=502,
+        content={"detail": "Yapay zekâ şu anda yanıt veremiyor. Lütfen tekrar deneyin. Kotanız düşülmedi."},
+    )
+
 
 # API Rotaları
 app.include_router(auth_routes.router, prefix="/api/auth", tags=["Auth"])
@@ -35,10 +82,12 @@ app.include_router(quiz_routes.router, prefix="/api/quiz", tags=["Quiz"])
 app.include_router(coach_routes.router, prefix="/api/coach", tags=["Coach"])
 app.include_router(profile_routes.router, prefix="/api/profile", tags=["Profile"])
 
+
 @app.get("/api/health")
 @app.head("/api/health")
 async def health_check():
     return {"status": "ok", "app": "Studify"}
+
 
 # Frontend static files mount
 frontend_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "frontend")

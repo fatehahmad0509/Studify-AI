@@ -1,43 +1,62 @@
 from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import func
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
+
+from ..auth import create_access_token, hash_password, verify_password
 from ..database import get_db
 from ..models import User
-from ..schemas import UserRegister, UserLogin, TokenResponse
-from ..auth import hash_password, verify_password, create_access_token
+from ..rate_limit import login_limiter
+from ..schemas import TokenResponse, UserLogin, UserRegister
 
 router = APIRouter()
 
+
 @router.post("/register", response_model=TokenResponse)
 async def register(user_in: UserRegister, db: AsyncSession = Depends(get_db)):
-    # Check if user exists
-    result = await db.execute(select(User).where(User.email == user_in.email))
+    email = user_in.email.lower()
+    result = await db.execute(select(User).where(func.lower(User.email) == email))
     if result.scalars().first():
         raise HTTPException(status_code=400, detail="Bu e-posta adresi zaten kullanımda.")
-        
+
     new_user = User(
-        email=user_in.email,
+        email=email,
         password_hash=hash_password(user_in.password),
-        display_name=user_in.display_name
+        display_name=user_in.display_name,
     )
     db.add(new_user)
-    await db.commit()
+    try:
+        await db.commit()
+    except IntegrityError:  # eş zamanlı kayıt yarışı
+        await db.rollback()
+        raise HTTPException(status_code=400, detail="Bu e-posta adresi zaten kullanımda.")
     await db.refresh(new_user)
-    
+
     access_token = create_access_token(data={"sub": str(new_user.id)})
     return {"access_token": access_token, "token_type": "bearer", "user": new_user}
 
+
 @router.post("/login", response_model=TokenResponse)
 async def login(user_in: UserLogin, db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(User).where(User.email == user_in.email))
+    email = user_in.email.lower()
+    if login_limiter.is_blocked(email):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Çok fazla başarısız giriş denemesi. Lütfen 15 dakika sonra tekrar deneyin.",
+        )
+
+    result = await db.execute(select(User).where(func.lower(User.email) == email))
     user = result.scalars().first()
-    
-    if not user or not verify_password(user_in.password, user.password_hash):
+
+    if not verify_password(user_in.password, user.password_hash if user else None):
+        login_limiter.record_failure(email)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Hatalı e-posta veya şifre",
             headers={"WWW-Authenticate": "Bearer"},
         )
-        
+
+    login_limiter.reset(email)
     access_token = create_access_token(data={"sub": str(user.id)})
     return {"access_token": access_token, "token_type": "bearer", "user": user}

@@ -2156,7 +2156,7 @@ body {
             <!-- Pomodoro Zamanlayıcı -->
             <div class="pomodoro-card">
                 <h3>Pomodoro Odaklanma Saati</h3>
-                <p class="pomodoro-subtitle">Bu seansı tamamlayarak istatistiklerini geliştir</p>
+                <p class="pomodoro-subtitle">25 dakika odaklan, ardından mola ver</p>
                 <div class="pomodoro-timer" id="pomodoro-display">25:00</div>
                 <button class="btn-primary pomodoro-btn" id="pomodoro-btn">Derse Başla (Pomodoro)</button>
             </div>
@@ -2180,11 +2180,6 @@ body {
                 </div>
             </div>
 
-            <!-- Seans Tarihçesi -->
-            <h3 class="section-title">Seans Tarihçesi ve Özet</h3>
-            <div id="session-history">
-                <p style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 20px 0;">Henüz bir çalışma seansın yok. Pomodoro ile başla!</p>
-            </div>
         </div>
 
         <!-- ====== SORU ÇÖZÜCÜ ALT EKRANI ====== -->
@@ -2590,10 +2585,17 @@ body {
     /** Elementleri ID ile seç */
     const $ = (id) => document.getElementById(id);
 
-    /** Basit markdown'ı HTML'e dönüştür */
+    /** HTML kaçışı: sunucudan/yapay zekâdan gelen hiçbir metin ham HTML olarak basılmamalı */
+    function esc(value) {
+        return String(value ?? '').replace(/[&<>"']/g, (c) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+        }[c]));
+    }
+
+    /** Basit markdown'ı HTML'e dönüştür (girdi önce kaçışlanır) */
     function renderMarkdown(text) {
         if (!text) return '';
-        let html = text
+        let html = esc(text)
             // Başlıklar
             .replace(/^### (.+)$/gm, '<h3>$1</h3>')
             .replace(/^## (.+)$/gm, '<h2>$1</h2>')
@@ -2627,12 +2629,6 @@ body {
             return (parts[0][0] + parts[1][0]).toUpperCase();
         }
         return parts[0].substring(0, 2).toUpperCase();
-    }
-
-    /** Tarih formatlama */
-    function formatDate(dateStr) {
-        const d = new Date(dateStr);
-        return d.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' });
     }
 
     // =============================================
@@ -2700,21 +2696,6 @@ body {
             return res.json();
         },
 
-        /** Token'lı DELETE isteği */
-        async delete(endpoint) {
-            const token = localStorage.getItem(CONFIG.TOKEN_KEY);
-            const res = await fetch(CONFIG.API_BASE + endpoint, {
-                method: 'DELETE',
-                headers: {
-                    'Authorization': token ? `Bearer ${token}` : '',
-                },
-            });
-            if (!res.ok) {
-                const data = await res.json().catch(() => ({}));
-                throw { status: res.status, data };
-            }
-            return res.json();
-        },
     };
 
     // =============================================
@@ -2785,7 +2766,6 @@ body {
             $('app-container').classList.add('active');
             this.updateUI();
             this.loadFlashcards();
-            this.loadSessions();
         },
 
         // -------------------------------------------
@@ -3030,14 +3010,14 @@ body {
             const text = $('xp-toast-text');
             const sub = $('xp-toast-sub');
 
-            text.innerHTML = `<span style="font-size:1.2rem;">⭐</span> +${xpData.xp_earned} XP`;
+            text.innerHTML = `<span style="font-size:1.2rem;">⭐</span> +${Number(xpData.xp_earned) || 0} XP`;
 
-            let subText = `Toplam: ${xpData.total_xp} XP • Seviye ${xpData.level}`;
+            let subText = `Toplam: ${Number(xpData.total_xp) || 0} XP • Seviye ${Number(xpData.level) || 1}`;
             if (xpData.leveled_up) {
                 subText += ` 🎉 Seviye Atladın!`;
             }
             if (xpData.streak_count > 0) {
-                subText += ` • 🔥 ${xpData.streak_count} Günlük Seri`;
+                subText += ` • 🔥 ${Number(xpData.streak_count) || 0} Günlük Seri`;
             }
             sub.innerHTML = subText;
 
@@ -3068,14 +3048,14 @@ body {
                     else if (u.rank === 2) rankClass = 'silver';
                     else if (u.rank === 3) rankClass = 'bronze';
 
-                    const isCurrentUser = this.user && u.display_name === this.user.display_name;
+                    const isCurrentUser = !!u.is_current_user;
 
                     return `
                         <div class="leaderboard-item ${isCurrentUser ? 'current-user' : ''}">
-                            <div class="leaderboard-rank ${rankClass}">${u.rank}</div>
-                            <div class="leaderboard-name">${u.display_name} ${isCurrentUser ? '<span style="font-size:0.7rem;color:var(--accent-purple);">(sen)</span>' : ''}</div>
-                            <div class="leaderboard-level">Lvl ${u.level}</div>
-                            <div class="leaderboard-xp">${u.xp_points} XP</div>
+                            <div class="leaderboard-rank ${rankClass}">${Number(u.rank)}</div>
+                            <div class="leaderboard-name">${esc(u.display_name)} ${isCurrentUser ? '<span style="font-size:0.7rem;color:var(--accent-purple);">(sen)</span>' : ''}</div>
+                            <div class="leaderboard-level">Lvl ${Number(u.level)}</div>
+                            <div class="leaderboard-xp">${Number(u.xp_points)} XP</div>
                         </div>
                     `;
                 }).join('');
@@ -3168,12 +3148,6 @@ body {
                 clearInterval(this.pomodoroInterval);
                 this.pomodoroRunning = false;
                 $('pomodoro-btn').textContent = 'Devam Et';
-
-                // Geçen süreyi hesapla ve kaydet
-                const elapsed = (25 * 60) - this.pomodoroSeconds;
-                if (elapsed >= 60) {
-                    this.saveSession(Math.floor(elapsed / 60));
-                }
             } else if (this.pomodoroSeconds <= 0) {
                 // Sıfırla
                 this.pomodoroSeconds = 25 * 60;
@@ -3190,7 +3164,6 @@ body {
                         clearInterval(this.pomodoroInterval);
                         this.pomodoroRunning = false;
                         $('pomodoro-btn').textContent = 'Yeni Seans Başlat';
-                        this.saveSession(25);
                         // Bildirim
                         if ('Notification' in window && Notification.permission === 'granted') {
                             new Notification('Studify ⏰', { body: 'Pomodoro seansın tamamlandı! Harika iş çıkardın!' });
@@ -3206,16 +3179,6 @@ body {
             $('pomodoro-display').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
         },
 
-        /** Pomodoro seansını backend'e kaydet (İPTAL EDİLDİ) */
-        async saveSession(minutes) {
-            // Seanslar artık hiçbir yere kaydedilmiyor.
-        },
-
-        /** Seans tarihçesini yükle (İPTAL EDİLDİ) */
-        async loadSessions() {
-            const container = $('session-history');
-            container.innerHTML = '<p style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 20px 0;">Pomodoro çalışma seansları artık kaydedilmemektedir.</p>';
-        },
 
         // -------------------------------------------
         // FLASHCARD SİSTEMİ
@@ -3303,7 +3266,7 @@ body {
 
                 list.innerHTML = cards.map((card, i) => `
                     <div class="flashcard-list-item" data-index="${i}" onclick="window._app.openFlip(${i})">
-                        <span class="fc-text">${card.front_text}</span>
+                        <span class="fc-text">${esc(card.front_text)}</span>
                         <span class="material-icons-round fc-check">check_circle</span>
                     </div>
                 `).join('');
@@ -3464,7 +3427,7 @@ body {
 
                 this.showXpToast(result.xp_notification);
 
-                output.innerHTML = `<h2>${result.title || 'Özet'}</h2>` + renderMarkdown(result.content);
+                output.innerHTML = `<h2>${esc(result.title || 'Özet')}</h2>` + renderMarkdown(result.content);
                 output.classList.add('active');
                 this.refreshProfile();
             } catch (err) {
@@ -3526,16 +3489,16 @@ body {
             container.innerHTML = this.quizQuestions.map((q, qi) => `
                 <div class="quiz-question-card" id="quiz-q-${qi}">
                     <div class="quiz-question-num">Soru ${qi + 1} / ${this.quizQuestions.length}</div>
-                    <div class="quiz-question-text">${q.question}</div>
+                    <div class="quiz-question-text">${esc(q.question)}</div>
                     <div class="quiz-options">
                         ${q.options.map((opt, oi) => `
                             <button class="quiz-option" data-q="${qi}" data-o="${oi}" onclick="window._app.selectQuizOption(${qi}, ${oi})">
                                 <span class="quiz-option-letter">${letters[oi]}</span>
-                                <span>${opt}</span>
+                                <span>${esc(opt)}</span>
                             </button>
                         `).join('')}
                     </div>
-                    <div class="quiz-explanation" id="quiz-exp-${qi}">${q.explanation || ''}</div>
+                    <div class="quiz-explanation" id="quiz-exp-${qi}">${esc(q.explanation || '')}</div>
                 </div>
             `).join('') + `
                 <button class="btn-primary" id="quiz-check-btn" style="width:100%; margin-top: 8px;" onclick="window._app.checkQuiz()">
@@ -3651,7 +3614,11 @@ body {
             const container = $('chat-messages');
             const bubble = document.createElement('div');
             bubble.className = `chat-bubble ${type}`;
-            bubble.innerHTML = type === 'ai' ? renderMarkdown(text) : text;
+            if (type === 'ai') {
+                bubble.innerHTML = renderMarkdown(text);
+            } else {
+                bubble.textContent = text;
+            }
             container.appendChild(bubble);
             container.scrollTop = container.scrollHeight;
         },
@@ -3699,7 +3666,7 @@ body {
         handleQuotaError(err, featureName) {
             if (err.status === 429) {
                 const data = err.data || {};
-                const limit = data.limit || '?';
+                const limit = Number.isFinite(Number(data.limit)) ? Number(data.limit) : '?';
                 const planType = data.plan_type === 'PLUS' ? 'Plus' : 'Ücretsiz';
                 $('quota-modal-text').innerHTML =
                     `Günlük ${featureName} limitinizi doldurdunuz (Limit: ${limit}/gün).<br>` +
@@ -3716,17 +3683,8 @@ body {
         // -------------------------------------------
         registerSW() {
             if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.getRegistrations().then(regs => {
-                    regs.forEach(reg => reg.unregister());
-                });
                 window.addEventListener('load', () => {
-                    navigator.serviceWorker.register('sw2.js?v=' + Date.now())
-                        .then(reg => {
-                            console.log('SW registered:', reg.scope);
-                            if (reg.active) {
-                                reg.active.postMessage({ type: 'SKIP_WAITING' });
-                            }
-                        })
+                    navigator.serviceWorker.register('sw2.js')
                         .catch(err => console.warn('SW registration failed:', err));
                 });
             }

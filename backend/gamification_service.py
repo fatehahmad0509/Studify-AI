@@ -1,62 +1,46 @@
-from datetime import date
+from sqlalchemy import func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
+
 from .models import User
+from .timeutil import today
 
 XP_PER_LEVEL = 100
 
-async def check_streak(user_id: int, db: AsyncSession) -> dict:
-    result = await db.execute(select(User).where(User.id == user_id))
-    user = result.scalars().first()
-    if not user:
-        return {}
 
-    today = date.today()
+def effective_streak(user: User) -> int:
+    """Salt okunur seri değeri: bir günden fazla ara verilmişse 0 gösterilir."""
+    if not user.last_action_date:
+        return 0
+    if (today() - user.last_action_date).days > 1:
+        return 0
+    return user.streak_count or 0
 
-    if user.last_action_date:
-        days_diff = (today - user.last_action_date).days
-        if days_diff == 0:
-            pass
-        elif days_diff == 1:
-            user.streak_count = (user.streak_count or 0) + 1
-        else:
-            user.streak_count = 0
+
+def _touch_streak(user: User) -> None:
+    current = today()
+    if user.last_action_date is None:
+        user.streak_count = 1
     else:
-        user.streak_count = 0
-
-    user.last_action_date = today
-
-    await db.commit()
-    await db.refresh(user)
-
-    return {"streak_count": user.streak_count}
+        days_diff = (current - user.last_action_date).days
+        if days_diff == 1:
+            user.streak_count = (user.streak_count or 0) + 1
+        elif days_diff > 1 or not user.streak_count:
+            user.streak_count = 1
+    user.last_action_date = current
 
 
 async def add_xp(user_id: int, xp_amount: int, db: AsyncSession) -> dict:
-    result = await db.execute(select(User).where(User.id == user_id))
+    # Eş zamanlı isteklerde XP kaybını önlemek için satırı kilitle
+    result = await db.execute(select(User).where(User.id == user_id).with_for_update())
     user = result.scalars().first()
     if not user:
         return {}
 
-    old_level = user.level
-    today = date.today()
-
-    if user.last_action_date:
-        days_diff = (today - user.last_action_date).days
-        if days_diff == 0:
-            pass
-        elif days_diff == 1:
-            user.streak_count = (user.streak_count or 0) + 1
-        else:
-            user.streak_count = 1
-    else:
-        user.streak_count = 1
-
-    user.last_action_date = today
+    old_level = user.level or 1
+    _touch_streak(user)
     user.xp_points = (user.xp_points or 0) + xp_amount
-    new_level = (user.xp_points // XP_PER_LEVEL) + 1
-    leveled_up = new_level > (user.level or 1)
-    user.level = new_level
+    user.level = (user.xp_points // XP_PER_LEVEL) + 1
 
     await db.commit()
     await db.refresh(user)
@@ -65,41 +49,40 @@ async def add_xp(user_id: int, xp_amount: int, db: AsyncSession) -> dict:
         "xp_earned": xp_amount,
         "total_xp": user.xp_points,
         "level": user.level,
-        "leveled_up": leveled_up,
-        "streak_count": user.streak_count
+        "leveled_up": user.level > old_level,
+        "streak_count": user.streak_count,
     }
 
 
-async def get_leaderboard(db: AsyncSession, limit: int = 50, current_user_id: int = None):
+async def get_leaderboard(db: AsyncSession, limit: int = 50, current_user_id: int | None = None):
     result = await db.execute(
         select(User)
-        .order_by(User.xp_points.desc())
+        .order_by(func.coalesce(User.xp_points, 0).desc(), User.id)
         .limit(limit)
     )
-    users = result.scalars().all()
     leaders = [
         {
             "rank": i + 1,
-            "display_name": u.display_name,
+            "display_name": u.display_name or "Anonim",
             "xp_points": u.xp_points or 0,
             "level": u.level or 1,
-            "streak_count": u.streak_count or 0
+            "streak_count": effective_streak(u),
+            "is_current_user": u.id == current_user_id,
         }
-        for i, u in enumerate(users)
+        for i, u in enumerate(result.scalars().all())
     ]
 
     user_rank = None
     if current_user_id is not None:
-        all_result = await db.execute(
-            select(User).order_by(User.xp_points.desc())
-        )
-        all_users = all_result.scalars().all()
-        for i, u in enumerate(all_users):
-            if u.id == current_user_id:
-                user_rank = i + 1
-                break
+        me = (await db.execute(select(User).where(User.id == current_user_id))).scalars().first()
+        if me:
+            # Tüm kullanıcıları belleğe çekmek yerine sayarak sıra bul
+            ahead = await db.execute(
+                select(func.count()).select_from(User).where(
+                    (func.coalesce(User.xp_points, 0) > (me.xp_points or 0))
+                    | ((func.coalesce(User.xp_points, 0) == (me.xp_points or 0)) & (User.id < me.id))
+                )
+            )
+            user_rank = ahead.scalar_one() + 1
 
-    return {
-        "leaders": leaders,
-        "user_rank": user_rank
-    }
+    return {"leaders": leaders, "user_rank": user_rank}

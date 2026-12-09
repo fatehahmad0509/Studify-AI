@@ -1,11 +1,15 @@
-from pydantic import BaseModel, EmailStr, ConfigDict
 from datetime import datetime
-from typing import List, Optional
+from typing import List, Literal, Optional
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+
+MAX_PASSWORD_BYTES = 72  # bcrypt bu sınırın ötesini sessizce keser
+
 
 class UserInfo(BaseModel):
     id: int
     email: str
-    display_name: str
+    display_name: Optional[str] = None
     plan_type: str
     joined_at: datetime
     xp_points: int = 0
@@ -13,19 +17,38 @@ class UserInfo(BaseModel):
     streak_count: int = 0
     model_config = ConfigDict(from_attributes=True)
 
+
 class UserRegister(BaseModel):
     email: EmailStr
-    password: str
-    display_name: str
+    password: str = Field(min_length=8)
+    display_name: str = Field(min_length=1, max_length=50)
+
+    @field_validator("password")
+    @classmethod
+    def password_fits_bcrypt(cls, v: str) -> str:
+        if len(v.encode("utf-8")) > MAX_PASSWORD_BYTES:
+            raise ValueError(f"Şifre en fazla {MAX_PASSWORD_BYTES} bayt olabilir.")
+        return v
+
+    @field_validator("display_name")
+    @classmethod
+    def clean_display_name(cls, v: str) -> str:
+        v = " ".join(v.split())
+        if not v:
+            raise ValueError("Görünen ad boş olamaz.")
+        return v
+
 
 class UserLogin(BaseModel):
     email: EmailStr
-    password: str
+    password: str = Field(min_length=1, max_length=256)
+
 
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
     user: UserInfo
+
 
 class XpNotification(BaseModel):
     xp_earned: int
@@ -34,47 +57,51 @@ class XpNotification(BaseModel):
     leveled_up: bool = False
     streak_count: int = 0
 
-class FlashcardCreate(BaseModel):
-    front_text: str
-    back_text: str
 
 class FlashcardResponse(BaseModel):
     front_text: str
     back_text: str
 
+
 class FlashcardGenerateResponse(BaseModel):
     cards: List[FlashcardResponse]
     xp_notification: Optional[XpNotification] = None
 
+
 class FlashcardGenerateRequest(BaseModel):
-    notes_text: str
-    count: int = 5
+    notes_text: str = Field(min_length=1, max_length=10_000)
+    count: int = Field(default=5, ge=1, le=10)
+
 
 class SolverResponse(BaseModel):
-    extracted_text: str
     solution: str
     xp_notification: Optional[XpNotification] = None
 
+
 class SummaryRequest(BaseModel):
-    content: str
-    content_type: str = "text"
+    content: str = Field(min_length=1, max_length=20_000)
+    content_type: Literal["text", "url"] = "text"
+
 
 class SummaryResponse(BaseModel):
     title: str
     content: str
     xp_notification: Optional[XpNotification] = None
 
+
 class QuizGenerateRequest(BaseModel):
-    subject: str
-    grade_level: str
-    topic: str
-    question_count: int = 5
+    subject: str = Field(min_length=1, max_length=200)
+    grade_level: str = Field(min_length=1, max_length=100)
+    topic: str = Field(min_length=1, max_length=300)
+    question_count: int = Field(default=5, ge=1, le=10)
+
 
 class QuizQuestion(BaseModel):
     question: str
     options: List[str]
     correct_answer: int
-    explanation: str
+    explanation: str = ""
+
 
 class QuizResponse(BaseModel):
     questions: List[QuizQuestion]
@@ -83,14 +110,20 @@ class QuizResponse(BaseModel):
     xp_notification: Optional[XpNotification] = None
 
 
+class CoachHistoryItem(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(max_length=4_000)
+
 
 class CoachMessage(BaseModel):
-    message: str
-    history: List[dict] = []
+    message: str = Field(min_length=1, max_length=2_000)
+    history: List[CoachHistoryItem] = Field(default_factory=list, max_length=20)
+
 
 class CoachResponse(BaseModel):
     reply: str
     xp_notification: Optional[XpNotification] = None
+
 
 class QuotaInfo(BaseModel):
     flashcard_count: int
@@ -104,11 +137,13 @@ class QuotaInfo(BaseModel):
     summary_count: int
     summary_limit: int
 
+
 class ProfileResponse(BaseModel):
     user: UserInfo
     quotas: QuotaInfo
     xp_current_level: int = 0
     xp_to_next_level: int = 100
+
 
 class LeaderboardEntry(BaseModel):
     rank: int
@@ -116,9 +151,9 @@ class LeaderboardEntry(BaseModel):
     xp_points: int
     level: int
     streak_count: int
+    is_current_user: bool = False
+
 
 class LeaderboardResponse(BaseModel):
     leaders: List[LeaderboardEntry]
     user_rank: Optional[int] = None
-
-

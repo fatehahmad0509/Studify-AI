@@ -1,91 +1,112 @@
 # Studify 🚀
 
-Studify is an intelligent, AI-powered study companion designed to enhance learning through gamification, automated content summarization, and interactive study tools.
+Studify, yapay zekâ destekli bir ders çalışma yardımcısıdır: notlardan flashcard ve quiz üretir, içerikleri özetler, fotoğraftaki soruları çözer ve oyunlaştırma (XP, seviye, günlük seri, lider tablosu) ile motivasyonu yüksek tutar.
 
 ---
 
-## ✨ Features
+## ✨ Özellikler
 
-*   **AI-Powered Learning:** Leverages Google's Gemini models for text analysis, image OCR, and study assistance.
-*   **Gamification:** Track your progress with XP points, levels, and daily streaks to stay motivated.
-*   **Smart Quotas:** Dynamic usage limits based on subscription plans (FREE/PLUS).
-*   **Interactive Tools:** Create flashcards, generate quizzes, and get automated summaries of your study materials.
-*   **Secure Authentication:** JWT-based secure user authentication.
-*   **High Performance:** Built with FastAPI and asynchronous database operations for low-latency responses.
-
----
-
-## 🛠 Tech Stack
-
-*   **Backend:** FastAPI (Python)
-*   **Database:** PostgreSQL (via SQLAlchemy & `asyncpg`)
-*   **AI Engine:** Google Gemini API
-*   **Authentication:** JWT, Passlib (bcrypt)
-*   **Frontend:** HTML5, Service Workers (PWA support)
+*   **Flashcard üretimi:** Metinden veya fotoğraftan (OCR) kartlar üretir. Kartlar sunucuda değil, **tarayıcının `localStorage`'ında** saklanır.
+*   **Quiz:** Ders, seviye ve konuya göre çoktan seçmeli test üretir.
+*   **Özetleyici:** Metni veya YouTube videosunu (altyazısı üzerinden) özetler.
+*   **Soru çözücü:** Fotoğraftaki soruyu adım adım çözer.
+*   **AI Koç:** Sohbet tabanlı ders koçu.
+*   **Oyunlaştırma:** XP, seviye, günlük seri ve lider tablosu.
+*   **Pomodoro zamanlayıcı:** Yalnızca tarayıcıda çalışır; seanslar kaydedilmez.
+*   **Günlük kotalar:** FREE/PLUS planlarına göre sınırlar (`backend/quota_service.py`). PLUS'a yükseltme akışı yoktur; plan şimdilik veritabanından (`users.plan_type`) elle değiştirilir.
+*   **Kimlik doğrulama:** JWT (bcrypt ile özetlenen parolalar).
+*   **PWA:** Ana ekrana eklenebilir. Çevrimdışı mod yoktur.
 
 ---
 
-## 📂 Project Structure
+## 🛠 Teknoloji
+
+*   **Backend:** FastAPI (Python 3.11+), SQLAlchemy (async) + `asyncpg`
+*   **Veritabanı:** PostgreSQL (Neon ile test edilmiştir)
+*   **Yapay zekâ:** Google Gemini (`google-genai`), YouTube altyazıları için `youtube-transcript-api` (1.x)
+*   **Kimlik doğrulama:** `python-jose` (JWT), `passlib` + `bcrypt`
+*   **Frontend:** Tek dosyalık HTML/CSS/JS (`frontend/index.html`), FastAPI tarafından servis edilir
+
+---
+
+## 📂 Proje yapısı
 
 ```text
-Studify/
-├── backend/          # FastAPI application
-│   ├── routes/       # API endpoints (auth, quiz, flashcards, etc.)
-│   ├── models.py     # SQLAlchemy database models
-│   ├── gemini_service.py # Gemini AI integration
-│   └── main.py       # Application entry point
-├── frontend/         # Static assets and PWA configuration
-└── .env              # Environment variables (not tracked)
+Studify-AI/
+├── backend/
+│   ├── main.py                  # Uygulama girişi, güvenlik başlıkları, hata yönetimi
+│   ├── config.py                # Ortam değişkenleri (SECRET_KEY zorunlu)
+│   ├── database.py, models.py   # Veritabanı bağlantısı ve modeller
+│   ├── schemas.py               # İstek/yanıt şemaları ve girdi sınırları
+│   ├── auth.py, dependencies.py # JWT ve mevcut kullanıcı
+│   ├── quota_service.py         # Atomik günlük kota
+│   ├── gamification_service.py  # XP, seviye, seri, lider tablosu
+│   ├── gemini_service.py        # Gemini entegrasyonu ve çıktı doğrulama
+│   ├── upload_utils.py          # Resim yükleme sınırları
+│   ├── rate_limit.py            # Giriş denemesi sınırlayıcı
+│   ├── timeutil.py              # Tek saat dilimi (Europe/Istanbul)
+│   └── routes/                  # auth, flashcards, quiz, summary, solver, coach, profile
+├── frontend/                    # index.html, manifest.json, sw2.js, icons/
+├── tests/                       # pytest testleri
+└── .env.example
 ```
 
 ---
 
-## ⚙️ Configuration
+## ⚙️ Kurulum
 
-Create a `.env` file in the root directory with the following variables:
+```bash
+git clone https://github.com/fatehahmad0509/Studify-AI.git
+cd Studify-AI
 
-```env
-DATABASE_URL=postgresql+asyncpg://user:password@localhost/studify
-SECRET_KEY=your_super_secret_key
-ALGORITHM=HS256
-ACCESS_TOKEN_EXPIRE_MINUTES=1440
-GEMINI_API_KEY=your_gemini_api_key
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r backend/requirements.txt
+
+cp .env.example .env               # ardından .env dosyasını doldurun
 ```
 
----
+`.env` içinde en az şunlar gerekir:
 
-## 🚀 Installation & Setup
+| Değişken | Açıklama |
+|---|---|
+| `SECRET_KEY` | **Zorunlu**, en az 32 karakter. `python -c "import secrets; print(secrets.token_urlsafe(48))"` ile üretin. Zayıf/eksik değerle uygulama başlamaz. |
+| `DATABASE_URL` | `postgresql+asyncpg://kullanici:parola@host/veritabani` (`postgres://` ve `postgresql://` da kabul edilir; `?sslmode=...` gibi parametreler yok sayılır). |
+| `DATABASE_SSL` | Varsayılan `true`. Yerel SSL'siz PostgreSQL için `false` yapın. |
+| `GEMINI_API_KEY` | Boş/`DUMMY_KEY` bırakılırsa uygulama demo yanıtları döndürür. |
+| `CORS_ORIGINS` | İsteğe bağlı. Frontend başka bir origin'den servis edilecekse JSON listesi olarak verin; varsayılan: CORS kapalı. |
 
-1. **Clone the repository:**
-   ```bash
-   Download the codes (It is not possible to perform a `git clone` because there is more than one project in the repository.)
-   cd Studify
-   ```
+Çalıştırma (**repo kök dizininden**):
 
-2. **Setup Backend:**
-   ```bash
-   cd backend
-   pip install -r requirements.txt
-   ```
+```bash
+uvicorn backend.main:app --reload
+```
 
-3. **Run the Application:**
-   ```bash
-   uvicorn backend.main:app --reload
-   ```
+Uygulama `http://127.0.0.1:8000` adresinde açılır. API dokümanı: `/docs`.
 
 ---
 
-## 📚 Key Dependencies (backend/requirements.txt)
+## 🧪 Testler
 
-*   `fastapi`: Web framework
-*   `sqlalchemy`: ORM for database interaction
-*   `asyncpg`: PostgreSQL driver for async operations
-*   `google-genai`: Integration for Gemini AI models
-*   `python-jose`: JWT token handling
-*   `passlib`: Password hashing
+```bash
+pip install -r backend/requirements-dev.txt
+pytest
+```
+
+Testler geçici bir SQLite veritabanı ve demo Gemini modu kullanır; gerçek ağ çağrısı yapmaz.
 
 ---
 
-## ⚖️ License
+## 🔒 Güvenlik notları
 
-Licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). You may read, learn from and use this code for noncommercial purposes; commercial use is not permitted.
+*   Giriş denemeleri e-posta başına 15 dakikada 10 başarısız deneme ile sınırlıdır. Sınırlayıcı bellek içidir (tek süreç); birden fazla instance varsa IP bazlı sınırlamayı reverse proxy'de yapın.
+*   JWT, tarayıcıda `localStorage`'da tutulur ve 24 saat geçerlidir; iptal mekanizması yoktur.
+*   Kayıt sırasında e-posta kullanımda ise 400 döner (e-posta doğrulaması yoktur).
+*   `backend/requirements.txt` içinde `bcrypt==3.2.0` sabitlenmiştir (passlib 1.7.4 uyumu).
+*   Şema değişiklikleri için migration aracı yoktur; `init_db` yalnızca eksik tabloları ve `users` sütunlarını ekler.
+
+---
+
+## ⚖️ Lisans
+
+[PolyForm Noncommercial License 1.0.0](LICENSE). Kodu ticari olmayan amaçlarla okuyabilir, öğrenebilir ve kullanabilirsiniz; ticari kullanım yasaktır.
