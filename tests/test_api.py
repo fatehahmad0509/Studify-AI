@@ -233,3 +233,25 @@ def test_youtube_id_extraction():
     assert svc._extract_youtube_id("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=1") == "dQw4w9WgXcQ"
     assert svc._extract_youtube_id("https://youtu.be/dQw4w9WgXcQ") == "dQw4w9WgXcQ"
     assert svc._extract_youtube_id("https://example.com") == ""
+
+
+# ---------- Denetim sonrası regresyon testleri ----------
+
+async def test_docs_page_gets_cdn_friendly_csp(client):
+    docs = await client.get("/docs")
+    assert "cdn.jsdelivr.net" in docs.headers["content-security-policy"]
+    api = await client.get("/api/health")
+    assert "cdn.jsdelivr.net" not in api.headers["content-security-policy"]
+
+
+def test_failure_limiter_sweeps_stale_keys(monkeypatch):
+    from backend import rate_limit
+
+    now = [1000.0]
+    monkeypatch.setattr(rate_limit.time, "monotonic", lambda: now[0])
+    limiter = rate_limit.FailureLimiter(max_failures=3, window=60)
+    for i in range(100):
+        limiter.record_failure(f"x{i}@example.com")
+    now[0] += 120  # pencere doldu; bir daha sorgulanmayan anahtarlar bellekte kalmamalı
+    limiter.record_failure("yeni@example.com")
+    assert list(limiter._hits) == ["yeni@example.com"]

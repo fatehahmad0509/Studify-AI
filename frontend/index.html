@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Studify - Yapay zeka destekli akıllı ders çalışma ve verimlilik asistanı">
     <meta name="theme-color" content="#09090E">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -389,29 +389,6 @@ body {
     100% { transform: translateX(100%) rotate(45deg); }
 }
 
-.btn-secondary {
-    background: var(--bg-surface);
-    color: var(--text-primary);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    padding: 12px 20px;
-    font-family: inherit;
-    font-size: 0.9rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition: var(--transition-fast);
-    min-height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-}
-
-.btn-secondary:hover {
-    background: var(--bg-card-hover);
-    border-color: var(--accent-purple);
-}
-
 /* ============================================
    ANA UYGULAMA LAYOUT
    ============================================ */
@@ -583,15 +560,6 @@ body {
     border-color: var(--border-glow);
 }
 
-.card-elevated {
-    transition: var(--transition-normal);
-}
-
-.card-elevated:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-glow), var(--shadow-card);
-}
-
 /* ============================================
    ANA SAYFA (DASHBOARD)
    ============================================ */
@@ -750,53 +718,6 @@ body {
     font-size: 0.8rem;
     color: var(--text-secondary);
     line-height: 1.4;
-}
-
-/* Seans Tarihçesi */
-.session-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
-    padding: 16px 20px;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-bottom: 8px;
-    transition: var(--transition-fast);
-}
-
-.session-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: var(--radius-full);
-    background: var(--accent-purple-soft);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--accent-purple);
-    flex-shrink: 0;
-}
-
-.session-info {
-    flex: 1;
-}
-
-.session-info h4 {
-    font-size: 0.9rem;
-    font-weight: 600;
-    margin-bottom: 2px;
-}
-
-.session-info p {
-    font-size: 0.75rem;
-    color: var(--text-secondary);
-}
-
-.session-badge {
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--accent-green);
-    text-align: right;
 }
 
 /* ============================================
@@ -1901,11 +1822,6 @@ body {
     margin-top: 2px;
 }
 
-.xp-toast-levelup {
-    color: #FFD740;
-    font-weight: 700;
-}
-
 .logout-btn {
     width: 100%;
     margin-top: 20px;
@@ -2571,7 +2487,7 @@ body {
     // YAPILANDIRMA
     // =============================================
     const CONFIG = {
-        // Backend API adresi — aynı sunucudan servis edildiğinde boş bırakılır
+        // Backend API adresi — frontend aynı sunucudan servis edildiği için origin üzerinden türetilir
         API_BASE: window.location.origin + '/api',
         // LocalStorage anahtarları
         TOKEN_KEY: 'studify_token',
@@ -2643,7 +2559,7 @@ body {
                     'Authorization': token ? `Bearer ${token}` : '',
                 },
             });
-            if (res.status === 401) { App.logout(); throw new Error('Oturum süresi doldu'); }
+            if (res.status === 401 && !endpoint.startsWith('/auth/')) { App.logout(); throw new Error('Oturum süresi doldu'); }
             if (!res.ok) {
                 const data = await res.json().catch(() => ({}));
                 throw { status: res.status, data };
@@ -2662,7 +2578,7 @@ body {
                 },
                 body: JSON.stringify(body),
             });
-            if (res.status === 401) { App.logout(); throw new Error('Oturum süresi doldu'); }
+            if (res.status === 401 && !endpoint.startsWith('/auth/')) { App.logout(); throw new Error('Oturum süresi doldu'); }
             if (res.status === 429) {
                 const data = await res.json().catch(() => ({}));
                 throw { status: 429, data: data.detail || data };
@@ -2684,7 +2600,7 @@ body {
                 },
                 body: formData,
             });
-            if (res.status === 401) { App.logout(); throw new Error('Oturum süresi doldu'); }
+            if (res.status === 401 && !endpoint.startsWith('/auth/')) { App.logout(); throw new Error('Oturum süresi doldu'); }
             if (res.status === 429) {
                 const data = await res.json().catch(() => ({}));
                 throw { status: 429, data: data.detail || data };
@@ -3667,7 +3583,6 @@ body {
             if (err.status === 429) {
                 const data = err.data || {};
                 const limit = Number.isFinite(Number(data.limit)) ? Number(data.limit) : '?';
-                const planType = data.plan_type === 'PLUS' ? 'Plus' : 'Ücretsiz';
                 $('quota-modal-text').innerHTML =
                     `Günlük ${featureName} limitinizi doldurdunuz (Limit: ${limit}/gün).<br>` +
                     (data.plan_type !== 'PLUS' ? 'Daha fazla kullanım için Plus Plan\'a yükseltin!' : 'Yarın tekrar deneyebilirsiniz.');
