@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Studify - Yapay zeka destekli akıllı ders çalışma ve verimlilik asistanı">
+    <meta name="description" content="Studify - AI-powered smart study and productivity assistant">
     <meta name="theme-color" content="#09090E">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -17,7 +17,7 @@
         window.location.replace(window.location.pathname + '?v=' + v);
       }
     </script>
-    <title>Studify — AI Ders Asistanı</title>
+    <title>Studify — AI Study Assistant</title>
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -27,12 +27,12 @@
 <style>
 /* ============================================
    STUDIFY — COSMIC DARK THEME CSS
-   Kozmik koyu tema, cyberpunk esintili tasarım
+   Cosmic dark theme, cyberpunk-flavored design
    ============================================ */
 
-/* --- CSS Değişkenleri (Design Tokens) --- */
+/* --- CSS Variables (Design Tokens) --- */
 :root {
-    /* Ana Renkler */
+    /* Main Colors */
     --bg-primary: #09090E;
     --bg-secondary: #0F0F24;
     --bg-card: #13132B;
@@ -40,7 +40,7 @@
     --bg-input: #0D0D20;
     --bg-surface: #16163A;
 
-    /* Vurgu Renkleri */
+    /* Accent Colors */
     --accent-purple: #7C4DFF;
     --accent-purple-hover: #9C7CFF;
     --accent-purple-glow: rgba(124, 77, 255, 0.25);
@@ -52,34 +52,34 @@
     --accent-red: #FF5252;
     --accent-orange: #FFAB40;
 
-    /* Metin Renkleri */
+    /* Text Colors */
     --text-primary: #EEEEF6;
     --text-secondary: #9E9EB8;
     --text-muted: #6B6B8D;
     --text-accent: #B39DFF;
 
-    /* Kenarlık */
+    /* Border */
     --border-color: rgba(124, 77, 255, 0.15);
     --border-glow: rgba(124, 77, 255, 0.3);
 
-    /* Boyutlar */
+    /* Sizes */
     --radius-sm: 8px;
     --radius-md: 12px;
     --radius-lg: 16px;
     --radius-xl: 20px;
     --radius-full: 50%;
 
-    /* Gölgeler */
+    /* Shadows */
     --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.3), 0 0 20px rgba(124, 77, 255, 0.08);
     --shadow-glow: 0 0 20px rgba(124, 77, 255, 0.15);
     --shadow-button: 0 4px 16px rgba(124, 77, 255, 0.3);
 
-    /* Geçişler */
+    /* Transitions */
     --transition-fast: 0.15s ease;
     --transition-normal: 0.25s ease;
     --transition-slow: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 
-    /* Navigasyon yüksekliği */
+    /* Navigation height */
     --nav-height: 72px;
     --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -108,13 +108,13 @@ body {
     -moz-osx-font-smoothing: grayscale;
 }
 
-/* Scrollbar stili */
+/* Scrollbar style */
 ::-webkit-scrollbar { width: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--accent-purple); border-radius: 4px; }
 
 /* ============================================
-   SPLASH SCREEN — NeonDB Cold Start Çözümü
+   SPLASH SCREEN — NeonDB Cold Start Solution
    ============================================ */
 #splash-screen {
     position: fixed;
@@ -151,7 +151,7 @@ body {
     margin-bottom: 40px;
 }
 
-/* Splash yükleme animasyonu - kozmik halka */
+/* Splash loading animation - cosmic ring */
 .splash-loader {
     width: 56px;
     height: 56px;
@@ -189,7 +189,7 @@ body {
 }
 
 /* ============================================
-   AUTH (GİRİŞ / KAYIT) EKRANI
+   AUTH (LOGIN / REGISTER) SCREEN
    ============================================ */
 #auth-screen {
     display: none;
@@ -328,7 +328,7 @@ body {
 }
 
 /* ============================================
-   ORTAK BUTON STİLLERİ
+   COMMON BUTTON STYLES
    ============================================ */
 .btn-primary {
     background: linear-gradient(135deg, var(--accent-purple), #6930C3);
@@ -366,7 +366,7 @@ body {
     transform: none;
 }
 
-/* Buton parıltı animasyonu */
+/* Button shimmer animation */
 .btn-primary::after {
     content: '';
     position: absolute;
@@ -390,7 +390,7 @@ body {
 }
 
 /* ============================================
-   ANA UYGULAMA LAYOUT
+   MAIN APP LAYOUT
    ============================================ */
 #app-container {
     display: none;
@@ -411,7 +411,7 @@ body {
     width: 100%;
 }
 
-/* Sayfa geçiş animasyonu */
+/* Page transition animation */
 .page {
     display: none;
     animation: page-enter 0.3s ease;
@@ -433,9 +433,9 @@ body {
 }
 
 /* ============================================
-   ALT NAVİGASYON BARI
+   BOTTOM NAVIGATION BAR
    ============================================ */
-/* Üst Bar Tasarımı */
+/* Top Bar Design */
 .top-xp-bar {
     position: fixed;
     top: 0; left: 0; right: 0;
@@ -545,7 +545,7 @@ body {
 }
 
 /* ============================================
-   KARTLAR / CARD BİLEŞENLERİ
+   CARDS / CARD COMPONENTS
    ============================================ */
 .card {
     background: var(--bg-card);
@@ -561,10 +561,10 @@ body {
 }
 
 /* ============================================
-   ANA SAYFA (DASHBOARD)
+   HOME PAGE (DASHBOARD)
    ============================================ */
 
-/* Hoş geldin kartı */
+/* Welcome card */
 .welcome-card {
     background: var(--bg-card);
     border: 1px solid var(--border-color);
@@ -617,7 +617,7 @@ body {
     flex-shrink: 0;
 }
 
-/* Pomodoro Kartı */
+/* Pomodoro Card */
 .pomodoro-card {
     background: var(--bg-card);
     border: 1px solid var(--border-color);
@@ -653,7 +653,7 @@ body {
     width: 100%;
 }
 
-/* Yapay Zeka Araçları */
+/* AI Tools */
 .section-title {
     font-size: 1.15rem;
     font-weight: 700;
@@ -721,7 +721,7 @@ body {
 }
 
 /* ============================================
-   FLASHCARD (KARTLAR) SAYFASI
+   FLASHCARD (CARDS) PAGE
    ============================================ */
 .page-header {
     margin-bottom: 20px;
@@ -739,7 +739,7 @@ body {
     line-height: 1.5;
 }
 
-/* Flashcard Üretici Kartı */
+/* Flashcard Generator Card */
 .generator-card {
     background: var(--bg-card);
     border: 1px solid var(--border-color);
@@ -811,7 +811,7 @@ body {
     box-shadow: 0 0 0 3px var(--accent-purple-soft);
 }
 
-/* OCR Dosya yükleme alanı */
+/* OCR file upload area */
 .ocr-upload-area {
     display: none;
     border: 2px dashed var(--border-color);
@@ -854,7 +854,7 @@ body {
     width: 100%;
 }
 
-/* Kayıtlı Kartlar Listesi */
+/* Saved Cards List */
 .saved-cards-header {
     font-size: 1.1rem;
     font-weight: 700;
@@ -1018,7 +1018,7 @@ body {
 }
 
 /* ============================================
-   SINAV (QUIZ) SAYFASI
+   QUIZ PAGE
    ============================================ */
 .quiz-form-group {
     margin-bottom: 16px;
@@ -1134,7 +1134,7 @@ body {
     display: block;
 }
 
-/* Quiz sonuç */
+/* Quiz result */
 .quiz-result {
     display: none;
     text-align: center;
@@ -1170,7 +1170,7 @@ body {
 }
 
 /* ============================================
-   DERS KOÇU (AI COACH) — CHAT ARAYÜZÜ
+   STUDY COACH (AI COACH) — CHAT INTERFACE
    ============================================ */
 #page-coach {
     display: none;
@@ -1256,7 +1256,7 @@ body {
     border-bottom-left-radius: 4px;
 }
 
-/* Chat içindeki markdown stilleri */
+/* Markdown styles inside chat */
 .chat-bubble.ai h3 {
     font-size: 1rem;
     margin: 12px 0 6px;
@@ -1284,7 +1284,7 @@ body {
     font-size: 0.85em;
 }
 
-/* Chat yükleniyor animasyonu */
+/* Chat loading animation */
 .typing-indicator {
     display: flex;
     gap: 4px;
@@ -1361,7 +1361,7 @@ body {
 }
 
 /* ============================================
-   SORU ÇÖZÜCÜ ALT EKRANI
+   QUESTION SOLVER SUB-SCREEN
    ============================================ */
 .sub-page {
     display: none;
@@ -1391,7 +1391,7 @@ body {
     color: var(--accent-purple);
 }
 
-/* Sürükle-bırak yükleme alanı */
+/* Drag-and-drop upload area */
 .upload-zone {
     border: 2px dashed var(--border-color);
     border-radius: var(--radius-lg);
@@ -1470,7 +1470,7 @@ body {
 }
 
 /* ============================================
-   KONU ÖZETLEYİCİ ALT EKRANI
+   TOPIC SUMMARIZER SUB-SCREEN
    ============================================ */
 .summary-output {
     display: none;
@@ -1499,7 +1499,7 @@ body {
 }
 
 /* ============================================
-   PROFİL SAYFASI
+   PROFILE PAGE
    ============================================ */
 .profile-header-card {
     background: var(--bg-card);
@@ -1561,7 +1561,7 @@ body {
     border: 1px solid rgba(124, 77, 255, 0.3);
 }
 
-/* Kota kartları */
+/* Quota cards */
 .quota-section h3 {
     font-size: 1.1rem;
     font-weight: 700;
@@ -1842,7 +1842,7 @@ body {
 }
 
 /* ============================================
-   MODAL (KOTA UYARI DİALOGU)
+   MODAL (QUOTA WARNING DIALOG)
    ============================================ */
 .modal-overlay {
     display: none;
@@ -1910,7 +1910,7 @@ body {
 }
 
 /* ============================================
-   LOADING SPINNER (Yükleniyor)
+   LOADING SPINNER (Loading)
    ============================================ */
 .loading-spinner {
     display: none;
@@ -1940,7 +1940,7 @@ body {
 }
 
 /* ============================================
-   RESPONSİVE TASARIM
+   RESPONSIVE DESIGN
    ============================================ */
 @media (min-width: 768px) {
     .app-content {
@@ -1960,7 +1960,7 @@ body {
     }
 }
 
-/* Küçük ekranlar için */
+/* For small screens */
 @media (max-width: 360px) {
     .pomodoro-timer {
         font-size: 3rem;
@@ -1981,67 +1981,67 @@ body {
 <body>
 
 <!-- ============================================
-     SPLASH SCREEN — NeonDB Cold Start Çözümü
-     Veritabanı yanıt verene kadar görünür kalır
+     SPLASH SCREEN — NeonDB Cold Start Solution
+     Stays visible until the database responds
      ============================================ -->
 <div id="splash-screen">
     <div class="splash-logo">Studify</div>
-    <p class="splash-subtitle">Yapay Zeka Destekli Ders Asistanın</p>
+    <p class="splash-subtitle">Your AI-Powered Study Assistant</p>
     <div class="splash-loader"></div>
-    <p class="splash-status" id="splash-status">Bağlanıyor...</p>
+    <p class="splash-status" id="splash-status">Connecting...</p>
 </div>
 
 <!-- ============================================
-     AUTH (GİRİŞ / KAYIT) EKRANI
+     AUTH (LOGIN / REGISTER) SCREEN
      ============================================ -->
 <div id="auth-screen">
     <div class="auth-container">
         <div class="auth-brand">
             <h1>Studify</h1>
-            <p>Yapay zeka ile ders çalışmanın yeni yolu</p>
+            <p>A new way to study with AI</p>
         </div>
 
         <div class="auth-card">
-            <!-- Giriş / Kayıt Sekmeleri -->
+            <!-- Login / Register Tabs -->
             <div class="auth-tabs">
-                <button class="auth-tab active" data-auth-tab="login">Giriş Yap</button>
-                <button class="auth-tab" data-auth-tab="register">Kayıt Ol</button>
+                <button class="auth-tab active" data-auth-tab="login">Log In</button>
+                <button class="auth-tab" data-auth-tab="register">Sign Up</button>
             </div>
 
-            <!-- Hata Mesajı -->
+            <!-- Error Message -->
             <div class="auth-error" id="auth-error"></div>
 
-            <!-- Giriş Formu -->
+            <!-- Login Form -->
             <form class="auth-form active" id="login-form">
                 <div class="form-group">
-                    <label class="form-label">E-posta</label>
-                    <input type="email" class="form-input" id="login-email" placeholder="ornek@email.com" required autocomplete="email">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" id="login-email" placeholder="you@example.com" required autocomplete="email">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Şifre</label>
+                    <label class="form-label">Password</label>
                     <input type="password" class="form-input" id="login-password" placeholder="••••••••" required autocomplete="current-password">
                 </div>
                 <button type="submit" class="btn-primary" id="login-btn">
-                    <span>Giriş Yap</span>
+                    <span>Log In</span>
                 </button>
             </form>
 
-            <!-- Kayıt Formu -->
+            <!-- Register Form -->
             <form class="auth-form" id="register-form">
                 <div class="form-group">
-                    <label class="form-label">Ad Soyad</label>
+                    <label class="form-label">Full Name</label>
                     <input type="text" class="form-input" id="register-name" placeholder="Fateh Ahmad" required>
                 </div>
                 <div class="form-group">
-                    <label class="form-label">E-posta</label>
-                    <input type="email" class="form-input" id="register-email" placeholder="ornek@email.com" required autocomplete="email">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" id="register-email" placeholder="you@example.com" required autocomplete="email">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Şifre</label>
-                    <input type="password" class="form-input" id="register-password" placeholder="En az 6 karakter" required minlength="6" autocomplete="new-password">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" id="register-password" placeholder="At least 6 characters" required minlength="6" autocomplete="new-password">
                 </div>
                 <button type="submit" class="btn-primary" id="register-btn">
-                    <span>Kayıt Ol</span>
+                    <span>Sign Up</span>
                 </button>
             </form>
         </div>
@@ -2049,87 +2049,87 @@ body {
 </div>
 
 <!-- ============================================
-     ANA UYGULAMA KAPSAYICISI
+     MAIN APP CONTAINER
      ============================================ -->
 <div id="app-container">
     <div class="app-content">
 
-        <!-- ====== ANA SAYFA (DASHBOARD) ====== -->
+        <!-- ====== HOME PAGE (DASHBOARD) ====== -->
         <div class="page active" id="page-home">
-            <!-- Hoş geldin kartı -->
+            <!-- Welcome card -->
             <div class="welcome-card">
                 <div class="welcome-info">
-                    <h2>Tekrar hoş geldin,</h2>
-                    <h1 id="welcome-name">Kullanıcı</h1>
+                    <h2>Welcome back,</h2>
+                    <h1 id="welcome-name">User</h1>
                     <div class="welcome-plan">
                         <span class="material-icons-round">star</span>
-                        <span id="welcome-plan-text">Plan: STANDART ÜCRETSİZ</span>
+                        <span id="welcome-plan-text">Plan: STANDARD FREE</span>
                     </div>
                 </div>
-                <div class="welcome-avatar" id="welcome-avatar">KU</div>
+                <div class="welcome-avatar" id="welcome-avatar">US</div>
             </div>
 
-            <!-- Pomodoro Zamanlayıcı -->
+            <!-- Pomodoro Timer -->
             <div class="pomodoro-card">
-                <h3>Pomodoro Odaklanma Saati</h3>
-                <p class="pomodoro-subtitle">25 dakika odaklan, ardından mola ver</p>
+                <h3>Pomodoro Focus Timer</h3>
+                <p class="pomodoro-subtitle">Focus for 25 minutes, then take a break</p>
                 <div class="pomodoro-timer" id="pomodoro-display">25:00</div>
-                <button class="btn-primary pomodoro-btn" id="pomodoro-btn">Derse Başla (Pomodoro)</button>
+                <button class="btn-primary pomodoro-btn" id="pomodoro-btn">Start Studying (Pomodoro)</button>
             </div>
 
-            <!-- Yapay Zeka Araçları -->
-            <h3 class="section-title"><span class="sparkle">✨</span> Yapay Zeka Öğrenim Araçları (Yeni)</h3>
+            <!-- AI Tools -->
+            <h3 class="section-title"><span class="sparkle">✨</span> AI Learning Tools (New)</h3>
             <div class="ai-tools-grid">
                 <div class="ai-tool-card" id="tool-solver" role="button" tabindex="0">
                     <div class="ai-tool-icon">
                         <span class="material-icons-round">edit</span>
                     </div>
-                    <h4>Soru Çözücü</h4>
-                    <p>Resmini çek, yapay zeka adım adım çözsün.</p>
+                    <h4>Question Solver</h4>
+                    <p>Take a photo and let the AI solve it step by step.</p>
                 </div>
                 <div class="ai-tool-card" id="tool-summarizer" role="button" tabindex="0">
                     <div class="ai-tool-icon">
                         <span class="material-icons-round">play_arrow</span>
                     </div>
-                    <h4>Konu Özetleyici</h4>
-                    <p>Video linki ya da ders metnini anında özetle.</p>
+                    <h4>Topic Summarizer</h4>
+                    <p>Instantly summarize a video link or your study text.</p>
                 </div>
             </div>
 
         </div>
 
-        <!-- ====== SORU ÇÖZÜCÜ ALT EKRANI ====== -->
+        <!-- ====== QUESTION SOLVER SUB-SCREEN ====== -->
         <div class="sub-page" id="page-solver">
             <button class="back-btn" id="solver-back-btn">
                 <span class="material-icons-round">arrow_back</span>
-                Ana Sayfaya Dön
+                Back to Home
             </button>
             <div class="page-header">
-                <h1>Fotoğraftan Soru Çözücü</h1>
-                <p>Sorunun fotoğrafını yükle, yapay zeka adım adım çözsün.</p>
+                <h1>Photo Question Solver</h1>
+                <p>Upload a photo of the question and let the AI solve it step by step.</p>
             </div>
 
-            <!-- Yükleme Alanı -->
+            <!-- Upload Area -->
             <div class="upload-zone" id="solver-upload-zone">
                 <span class="material-icons-round">add_a_photo</span>
-                <h3>Fotoğraf Yükle</h3>
-                <p>Sürükle-bırak veya dokunarak seç</p>
+                <h3>Upload Photo</h3>
+                <p>Drag and drop, or tap to select</p>
             </div>
             <input type="file" id="solver-file-input" accept="image/*" capture="environment" style="display:none">
 
-            <!-- Yükleme Önizlemesi -->
+            <!-- Upload Preview -->
             <div class="upload-preview" id="solver-preview">
-                <img id="solver-preview-img" alt="Yüklenen soru">
+                <img id="solver-preview-img" alt="Uploaded question">
             </div>
 
             <button class="btn-primary" id="solver-submit-btn" style="width:100%; margin-bottom: 20px; display:none;">
                 <span class="material-icons-round">auto_awesome</span>
-                <span>Yapay Zeka ile Çöz</span>
+                <span>Solve with AI</span>
             </button>
 
             <div class="loading-spinner" id="solver-loading">
                 <div class="spinner-icon"></div>
-                <span>Yapay zeka soruyu çözüyor...</span>
+                <span>The AI is solving the question...</span>
             </div>
 
             <div class="solution-output" id="solver-output"></div>
@@ -2137,190 +2137,190 @@ body {
             <div class="retry-container" id="solver-retry-container" style="display:none; margin-top: 20px;">
                 <button class="btn-primary" id="solver-retry-btn" style="width:100%;">
                     <span class="material-icons-round">add_a_photo</span>
-                    <span>Yeni Soru Çözdür</span>
+                    <span>Solve Another Question</span>
                 </button>
             </div>
         </div>
 
-        <!-- ====== KONU ÖZETLEYİCİ ALT EKRANI ====== -->
+        <!-- ====== TOPIC SUMMARIZER SUB-SCREEN ====== -->
         <div class="sub-page" id="page-summarizer">
             <button class="back-btn" id="summarizer-back-btn">
                 <span class="material-icons-round">arrow_back</span>
-                Ana Sayfaya Dön
+                Back to Home
             </button>
             <div class="page-header">
-                <h1>Konu Özetleyici</h1>
-                <p>YouTube linki veya ders metnini gir, yapay zeka özetlesin.</p>
+                <h1>Topic Summarizer</h1>
+                <p>Enter a YouTube link or your study text and let the AI summarize it.</p>
             </div>
 
             <div class="card" style="margin-bottom: 16px;">
                 <div class="generator-tabs">
-                    <span class="gen-tab-label">İÇERİK TİPİ</span>
+                    <span class="gen-tab-label">CONTENT TYPE</span>
                 </div>
                 <div class="auth-tabs" style="margin-bottom: 14px;">
                     <button class="auth-tab active" data-summary-tab="url">Video URL</button>
-                    <button class="auth-tab" data-summary-tab="text">Metin</button>
+                    <button class="auth-tab" data-summary-tab="text">Text</button>
                 </div>
 
                 <div id="summary-url-input-area">
                     <input type="url" class="form-input" id="summary-url" placeholder="https://youtube.com/watch?v=..." style="width:100%; margin-bottom: 14px;">
                 </div>
                 <div id="summary-text-input-area" style="display: none;">
-                    <textarea class="notes-textarea" id="summary-text" placeholder="Ders metnini buraya yapıştırın..."></textarea>
+                    <textarea class="notes-textarea" id="summary-text" placeholder="Paste your study text here..."></textarea>
                 </div>
             </div>
 
             <button class="btn-primary" id="summary-submit-btn" style="width:100%; margin-bottom: 20px;">
                 <span class="material-icons-round">auto_awesome</span>
-                <span>Yapay Zeka ile Özetle</span>
+                <span>Summarize with AI</span>
             </button>
 
             <div class="loading-spinner" id="summary-loading">
                 <div class="spinner-icon"></div>
-                <span>Yapay zeka özetliyor...</span>
+                <span>The AI is summarizing...</span>
             </div>
 
             <div class="summary-output" id="summary-output"></div>
         </div>
 
-        <!-- ====== FLASHCARD (KARTLAR) SAYFASI ====== -->
+        <!-- ====== FLASHCARD (CARDS) PAGE ====== -->
         <div class="page" id="page-cards">
             <div class="page-header">
-                <h1>Flaş Kart Üreteci</h1>
-                <p>Ders notlarını yapıştır ve yapay zekanın senin için soru-cevap kartları hazırlamasına izin ver</p>
+                <h1>Flashcard Generator</h1>
+                <p>Paste your study notes and let the AI prepare question-and-answer cards for you</p>
             </div>
 
             <div class="generator-card">
                 <div class="generator-tabs">
-                    <span class="gen-tab-label">ÇALIŞMA NOTLARI</span>
+                    <span class="gen-tab-label">STUDY NOTES</span>
                     <button class="gen-tab-btn" id="ocr-toggle-btn" type="button">
-                        <span>+</span> Resimden Tara (OCR)
+                        <span>+</span> Scan from Image (OCR)
                     </button>
                 </div>
 
-                <!-- OCR Dosya Yükleme -->
+                <!-- OCR File Upload -->
                 <div class="ocr-upload-area" id="ocr-upload-area">
                     <span class="material-icons-round">photo_camera</span>
-                    <p>El yazısı notlarınızın fotoğrafını yükleyin</p>
+                    <p>Upload a photo of your handwritten notes</p>
                     <p class="file-name" id="ocr-file-name"></p>
                 </div>
                 <input type="file" id="ocr-file-input" accept="image/*" capture="environment" style="display:none">
 
-                <textarea class="notes-textarea" id="flashcard-notes" placeholder="Ders notlarını buraya yapıştırın. El yazısı notlarını taratmak için üstteki 'Resimden Tara' butonunu da kullanabilirsiniz..."></textarea>
+                <textarea class="notes-textarea" id="flashcard-notes" placeholder="Paste your study notes here. You can also use the 'Scan from Image' button above to scan handwritten notes..."></textarea>
 
                 <button class="btn-primary generate-btn" id="flashcard-generate-btn">
                     <span class="material-icons-round">star</span>
-                    <span>Yapay Zeka Flaş Kart Üret (5 Kart)</span>
+                    <span>Generate Flashcards with AI (5 Cards)</span>
                 </button>
 
                 <div class="loading-spinner" id="flashcard-loading">
                     <div class="spinner-icon"></div>
-                    <span>Yapay zeka kartları oluşturuyor...</span>
+                    <span>The AI is creating the cards...</span>
                 </div>
             </div>
 
-            <h3 class="saved-cards-header" id="saved-cards-title">Bütün Kayıtlı Kartların (0)</h3>
+            <h3 class="saved-cards-header" id="saved-cards-title">All Your Saved Cards (0)</h3>
             <div id="flashcard-list">
-                <p style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 16px 0;">Henüz kayıtlı kart yok.</p>
+                <p style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 16px 0;">No saved cards yet.</p>
             </div>
         </div>
 
-        <!-- ====== SINAV (QUIZ) SAYFASI ====== -->
+        <!-- ====== QUIZ PAGE ====== -->
         <div class="page" id="page-quiz">
             <div class="page-header">
-                <h1>AI Sınav Hazırlayıcı</h1>
-                <p>İstediğin ders ve konuyu gir, Yapay Zeka senin bilgilerini ölçmek için anında test kursu hazırlasın.</p>
+                <h1>AI Quiz Generator</h1>
+                <p>Enter any subject and topic, and the AI will instantly prepare a quiz to test your knowledge.</p>
             </div>
 
-            <!-- Quiz Oluşturma Formu -->
+            <!-- Quiz Creation Form -->
             <div id="quiz-form-container">
                 <div class="card" style="margin-bottom: 16px;">
                     <div class="quiz-form-group">
-                        <label class="form-label">DERS / ALAN</label>
-                        <input type="text" class="form-input" id="quiz-subject" placeholder="Fen Bilgisi">
+                        <label class="form-label">SUBJECT / FIELD</label>
+                        <input type="text" class="form-input" id="quiz-subject" placeholder="Science">
                     </div>
                     <div class="quiz-form-group">
-                        <label class="form-label">SINIF SEVİYESİ</label>
-                        <input type="text" class="form-input" id="quiz-grade" placeholder="Lise 1">
+                        <label class="form-label">GRADE LEVEL</label>
+                        <input type="text" class="form-input" id="quiz-grade" placeholder="Grade 9">
                     </div>
                     <div class="quiz-form-group">
-                        <label class="form-label">KONU BAŞLIĞI</label>
-                        <input type="text" class="form-input" id="quiz-topic" placeholder="Hücre Bölünmesi">
+                        <label class="form-label">TOPIC TITLE</label>
+                        <input type="text" class="form-input" id="quiz-topic" placeholder="Cell Division">
                     </div>
                 </div>
 
                 <button class="btn-primary" id="quiz-generate-btn" style="width: 100%;">
                     <span class="material-icons-round">auto_awesome</span>
-                    <span>Yapay Zeka Çoktan Seçmeli Sınav Üret</span>
+                    <span>Generate Multiple-Choice Quiz with AI</span>
                 </button>
 
                 <div class="loading-spinner" id="quiz-loading">
                     <div class="spinner-icon"></div>
-                    <span>Yapay zeka sınavı hazırlıyor...</span>
+                    <span>The AI is preparing the quiz...</span>
                 </div>
             </div>
 
-            <!-- Quiz Soruları -->
+            <!-- Quiz Questions -->
             <div class="quiz-questions-container" id="quiz-questions-container"></div>
 
-            <!-- Quiz Sonucu -->
+            <!-- Quiz Result -->
             <div class="quiz-result" id="quiz-result">
                 <div class="quiz-score-circle">
                     <span class="score-num" id="quiz-score-num">0</span>
-                    <span class="score-label">puan</span>
+                    <span class="score-label">points</span>
                 </div>
-                <h3 id="quiz-result-text">Harika!</h3>
+                <h3 id="quiz-result-text">Great!</h3>
                 <p style="color: var(--text-secondary); margin-bottom: 20px;" id="quiz-result-detail"></p>
-                <button class="btn-primary" id="quiz-retry-btn" style="width:100%;">Yeni Sınav Oluştur</button>
+                <button class="btn-primary" id="quiz-retry-btn" style="width:100%;">Create New Quiz</button>
             </div>
         </div>
 
-        <!-- ====== DERS KOÇU (AI COACH) ====== -->
+        <!-- ====== STUDY COACH (AI COACH) ====== -->
         <div class="page" id="page-coach">
             <div class="coach-header">
                 <div>
-                    <h1>Çalışma Koçu (AI Coach)</h1>
-                    <p>Konuları anlattır, sorular sor veya tüyolar al</p>
+                    <h1>Study Coach (AI Coach)</h1>
+                    <p>Have topics explained, ask questions, or get tips</p>
                 </div>
-                <button class="coach-clear-btn" id="coach-clear-btn" title="Sohbeti Temizle">
+                <button class="coach-clear-btn" id="coach-clear-btn" title="Clear Chat">
                     <span class="material-icons-round">delete_outline</span>
                 </button>
             </div>
 
             <div class="chat-messages" id="chat-messages">
-                <!-- Chat baloncukları buraya JS ile eklenir -->
+                <!-- Chat bubbles are added here via JS -->
             </div>
 
             <div class="chat-input-area">
-                <input type="text" class="chat-input" id="coach-input" placeholder="Sorunu sor..." autocomplete="off">
+                <input type="text" class="chat-input" id="coach-input" placeholder="Ask your question..." autocomplete="off">
                 <button class="chat-send-btn" id="coach-send-btn">
                     <span class="material-icons-round">play_arrow</span>
                 </button>
             </div>
         </div>
 
-        <!-- ====== LİDERLİK TABLOSU ====== -->
+        <!-- ====== LEADERBOARD ====== -->
         <div class="page" id="page-leaderboard">
             <div class="page-header">
-                <h1>🏆 Liderlik Tablosu</h1>
+                <h1>🏆 Leaderboard</h1>
             </div>
             <div id="leaderboard-list"></div>
             <div class="leaderboard-user-rank" id="leaderboard-user-rank"></div>
         </div>
 
-        <!-- ====== PROFİL SAYFASI ====== -->
+        <!-- ====== PROFILE PAGE ====== -->
         <div class="page" id="page-profile">
             <div class="page-header">
-                <h1>Profilim</h1>
+                <h1>My Profile</h1>
             </div>
 
             <div class="profile-header-card">
-                <div class="profile-avatar-lg" id="profile-avatar">KU</div>
-                <h2 id="profile-name">Kullanıcı</h2>
+                <div class="profile-avatar-lg" id="profile-avatar">US</div>
+                <h2 id="profile-name">User</h2>
                 <p class="profile-email" id="profile-email">email@example.com</p>
                 <span class="plan-badge free" id="profile-plan-badge">
                     <span class="material-icons-round" style="font-size: 14px;">star</span>
-                    STANDART ÜCRETSİZ
+                    STANDARD FREE
                 </span>
             </div>
 
@@ -2328,11 +2328,11 @@ body {
                 <div class="xp-top-row">
                     <div class="xp-level-badge" id="xp-level-badge">
                         <span class="material-icons-round" style="font-size: 18px;">auto_awesome</span>
-                        <span id="xp-level-text">Seviye 1</span>
+                        <span id="xp-level-text">Level 1</span>
                     </div>
                     <div class="xp-streak-badge" id="xp-streak-badge">
                         <span class="streak-fire">🔥</span>
-                        <span id="xp-streak-text">0 Gün</span>
+                        <span id="xp-streak-text">0 Days</span>
                     </div>
                 </div>
                 <div class="xp-bar-section">
@@ -2344,25 +2344,25 @@ body {
                         <div class="xp-bar-fill" id="xp-bar-fill" style="width: 0%;"></div>
                     </div>
                 </div>
-                <div class="xp-total-text" id="xp-total-text">Toplam 0 XP</div>
+                <div class="xp-total-text" id="xp-total-text">Total 0 XP</div>
             </div>
 
             <div class="quota-section">
-                <h3>Günlük Kullanım Kotaları</h3>
+                <h3>Daily Usage Quotas</h3>
                 <div id="quota-list">
-                    <!-- JS ile doldurulacak -->
+                    <!-- Filled in via JS -->
                 </div>
             </div>
 
             <button class="logout-btn" id="logout-btn">
                 <span class="material-icons-round" style="font-size: 18px; vertical-align: middle;">logout</span>
-                Çıkış Yap
+                Log Out
             </button>
         </div>
 
     </div><!-- .app-content -->
 
-    <!-- Üst XP Barı -->
+    <!-- Top XP Bar -->
     <div class="top-xp-bar" id="top-xp-bar">
         <div class="top-bar-badge streak-badge">
             <span class="badge-icon">🔥</span>
@@ -2377,95 +2377,95 @@ body {
         </div>
     </div>
 
-    <!-- Alt Navigasyon Barı -->
+    <!-- Bottom Navigation Bar -->
     <nav class="bottom-nav" id="bottom-nav">
         <button class="nav-item active" data-page="home" id="nav-home">
             <div class="nav-icon-wrap">
                 <span class="material-icons-round nav-icon">home</span>
             </div>
-            <span>Ana Sayfa</span>
+            <span>Home</span>
         </button>
         <button class="nav-item" data-page="cards" id="nav-cards">
             <div class="nav-icon-wrap">
                 <span class="material-icons-round nav-icon">favorite</span>
             </div>
-            <span>Kartlar</span>
+            <span>Cards</span>
         </button>
         <button class="nav-item" data-page="quiz" id="nav-quiz">
             <div class="nav-icon-wrap">
                 <span class="material-icons-round nav-icon">edit</span>
             </div>
-            <span>Sınav</span>
+            <span>Quiz</span>
         </button>
         <button class="nav-item" data-page="coach" id="nav-coach">
             <div class="nav-icon-wrap">
                 <span class="material-icons-round nav-icon">info</span>
             </div>
-            <span>Ders Koçu</span>
+            <span>Coach</span>
         </button>
         <button class="nav-item" data-page="leaderboard" id="nav-leaderboard">
             <div class="nav-icon-wrap">
                 <span class="material-icons-round nav-icon">leaderboard</span>
             </div>
-            <span>Sıralama</span>
+            <span>Ranking</span>
         </button>
         <button class="nav-item" data-page="profile" id="nav-profile">
             <div class="nav-icon-wrap">
                 <span class="material-icons-round nav-icon">person</span>
             </div>
-            <span>Profil</span>
+            <span>Profile</span>
         </button>
     </nav>
 </div>
 
-<!-- ====== 3D FLİP FLASHCARD OVERLAY ====== -->
+<!-- ====== 3D FLIP FLASHCARD OVERLAY ====== -->
 <div class="flip-overlay" id="flip-overlay">
     <button class="flip-close" id="flip-close-btn">
         <span class="material-icons-round">close</span>
     </button>
 
     <div style="width: 100%; max-width: 340px; margin-bottom: 24px;">
-        <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 6px;" id="flip-title">Yapay Zeka Tarafından Üretilen Kartlar</h2>
-        <p style="color: var(--text-secondary); font-size: 0.85rem;">Çevirmek ve cevabı görmek için karta dokun</p>
+        <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 6px;" id="flip-title">AI-Generated Cards</h2>
+        <p style="color: var(--text-secondary); font-size: 0.85rem;">Tap the card to flip it and see the answer</p>
     </div>
 
     <div class="flip-container" id="flip-container">
         <div class="flip-card" id="flip-card">
             <div class="flip-front">
-                <span class="flip-label">SORU</span>
-                <div id="flip-front-text" style="font-weight: 600; font-size: 1.2rem;">Flashcard sorusu buraya gelecek</div>
-                <div style="font-size: 0.75rem; color: rgba(255,255,255,0.5); position: absolute; bottom: 24px;">Cevabı görmek için dokun</div>
+                <span class="flip-label">QUESTION</span>
+                <div id="flip-front-text" style="font-weight: 600; font-size: 1.2rem;">The flashcard question will appear here</div>
+                <div style="font-size: 0.75rem; color: rgba(255,255,255,0.5); position: absolute; bottom: 24px;">Tap to see the answer</div>
             </div>
             <div class="flip-back">
-                <span class="flip-label">CEVAP</span>
-                <div id="flip-back-text" style="font-weight: 500; font-size: 1.05rem;">Flashcard cevabı buraya gelecek</div>
+                <span class="flip-label">ANSWER</span>
+                <div id="flip-back-text" style="font-weight: 500; font-size: 1.05rem;">The flashcard answer will appear here</div>
             </div>
         </div>
     </div>
     
     <div class="flip-nav" style="width: 100%; max-width: 340px; display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
-        <span class="flip-counter" id="flip-counter" style="font-weight: 700; color: #fff;">Kart 1 / 5</span>
+        <span class="flip-counter" id="flip-counter" style="font-weight: 700; color: #fff;">Card 1 / 5</span>
         <div style="display: flex; gap: 10px;">
-            <button id="flip-prev-btn" style="border-radius: var(--radius-md); width: auto; padding: 12px 20px; font-weight: 600; background: transparent; border: 1px solid var(--border-color); color: var(--text-primary);">Geri</button>
-            <button id="flip-next-btn" style="border-radius: var(--radius-md); width: auto; padding: 12px 20px; font-weight: 600; background: var(--accent-purple); color: #fff; border: none;">Sonraki</button>
-            <button id="flip-done-btn" style="border-radius: var(--radius-md); width: auto; padding: 12px 20px; font-weight: 600; background: var(--accent-green); color: #000; border: none; display: none;">Tamamlandı</button>
+            <button id="flip-prev-btn" style="border-radius: var(--radius-md); width: auto; padding: 12px 20px; font-weight: 600; background: transparent; border: 1px solid var(--border-color); color: var(--text-primary);">Back</button>
+            <button id="flip-next-btn" style="border-radius: var(--radius-md); width: auto; padding: 12px 20px; font-weight: 600; background: var(--accent-purple); color: #fff; border: none;">Next</button>
+            <button id="flip-done-btn" style="border-radius: var(--radius-md); width: auto; padding: 12px 20px; font-weight: 600; background: var(--accent-green); color: #000; border: none; display: none;">Done</button>
         </div>
     </div>
 </div>
 
-<!-- ====== KOTA UYARI MODALI ====== -->
+<!-- ====== QUOTA WARNING MODAL ====== -->
 <div class="modal-overlay" id="quota-modal">
     <div class="modal-box">
         <div class="modal-icon">
             <span class="material-icons-round">info</span>
         </div>
-        <h3>Studify Bildirimi</h3>
-        <p id="quota-modal-text">Günlük limitinizi doldurdunuz.</p>
-        <button class="btn-primary modal-close-btn" id="quota-modal-close">Tamam</button>
+        <h3>Studify Notice</h3>
+        <p id="quota-modal-text">You have reached your daily limit.</p>
+        <button class="btn-primary modal-close-btn" id="quota-modal-close">OK</button>
     </div>
 </div>
 
-<!-- ====== XP BİLDİRİM TOAST ====== -->
+<!-- ====== XP NOTIFICATION TOAST ====== -->
 <div class="xp-toast" id="xp-toast">
     <div class="xp-toast-content">
         <span class="xp-toast-icon">⭐</span>
@@ -2477,50 +2477,50 @@ body {
 </div>
 
 <!-- ============================================
-     JAVASCRIPT — UYGULAMA MANTIĞI
+     JAVASCRIPT — APPLICATION LOGIC
      ============================================ -->
 <script>
 (function() {
     'use strict';
 
     // =============================================
-    // YAPILANDIRMA
+    // CONFIGURATION
     // =============================================
     const CONFIG = {
-        // Backend API adresi — frontend aynı sunucudan servis edildiği için origin üzerinden türetilir
+        // Backend API address — derived from the origin because the frontend is served from the same server
         API_BASE: window.location.origin + '/api',
-        // LocalStorage anahtarları
+        // LocalStorage keys
         TOKEN_KEY: 'studify_token',
         USER_KEY: 'studify_user',
     };
 
     // =============================================
-    // YARDIMCI FONKSİYONLAR
+    // HELPER FUNCTIONS
     // =============================================
 
-    /** Elementleri ID ile seç */
+    /** Select elements by ID */
     const $ = (id) => document.getElementById(id);
 
-    /** HTML kaçışı: sunucudan/yapay zekâdan gelen hiçbir metin ham HTML olarak basılmamalı */
+    /** HTML escaping: no text from the server/AI may be rendered as raw HTML */
     function esc(value) {
         return String(value ?? '').replace(/[&<>"']/g, (c) => ({
             '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
         }[c]));
     }
 
-    /** Satır içi biçimlendirme (girdi zaten kaçışlanmış olmalı) */
+    /** Inline formatting (input must already be escaped) */
     function renderInline(line) {
         const codes = [];
-        // Kod aralıklarını önce ayır: içlerindeki * biçimlendirilmesin
+        // Split out code spans first so the * inside them is not formatted
         line = line.replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return '@@C' + (codes.length - 1) + '@@'; });
         line = line
             .replace(/\*\*(?=\S)(.+?)(?<=\S)\*\*/g, '<strong>$1</strong>')
-            // Yalnızca bitişik işaretli *italik*; "2 * 3 * 4" gibi çarpma ifadelerine dokunma
+            // Only tightly-delimited *italic*; do not touch multiplication such as "2 * 3 * 4"
             .replace(/(?<![*\w])\*(?=\S)([^*]+?)(?<=\S)\*(?![*\w])/g, '<em>$1</em>');
         return line.replace(/@@C(\d+)@@/g, (_, i) => '<code>' + codes[Number(i)] + '</code>');
     }
 
-    /** Basit markdown'ı HTML'e dönüştür (girdi önce kaçışlanır) */
+    /** Convert simple markdown to HTML (input is escaped first) */
     function renderMarkdown(text) {
         if (!text) return '';
         const out = [];
@@ -2554,7 +2554,7 @@ body {
         return out.join('');
     }
 
-    /** Kullanıcı adından avatar başharfleri */
+    /** Avatar initials from the user's name */
     function getInitials(name) {
         if (!name) return '?';
         const parts = name.trim().split(/\s+/);
@@ -2565,10 +2565,10 @@ body {
     }
 
     // =============================================
-    // API İSTEMCİSİ — Fetch Wrapper
+    // API CLIENT — Fetch Wrapper
     // =============================================
     const api = {
-        /** Token'lı GET isteği */
+        /** GET request with token */
         async get(endpoint) {
             const token = localStorage.getItem(CONFIG.TOKEN_KEY);
             const res = await fetch(CONFIG.API_BASE + endpoint, {
@@ -2576,7 +2576,7 @@ body {
                     'Authorization': token ? `Bearer ${token}` : '',
                 },
             });
-            if (res.status === 401 && !endpoint.startsWith('/auth/')) { App.logout(false); throw new Error('Oturum süresi doldu'); }
+            if (res.status === 401 && !endpoint.startsWith('/auth/')) { App.logout(false); throw new Error('Session expired'); }
             if (!res.ok) {
                 const data = await res.json().catch(() => ({}));
                 throw { status: res.status, data };
@@ -2584,7 +2584,7 @@ body {
             return res.json();
         },
 
-        /** Token'lı POST isteği (JSON) */
+        /** POST request with token (JSON) */
         async post(endpoint, body) {
             const token = localStorage.getItem(CONFIG.TOKEN_KEY);
             const res = await fetch(CONFIG.API_BASE + endpoint, {
@@ -2595,7 +2595,7 @@ body {
                 },
                 body: JSON.stringify(body),
             });
-            if (res.status === 401 && !endpoint.startsWith('/auth/')) { App.logout(false); throw new Error('Oturum süresi doldu'); }
+            if (res.status === 401 && !endpoint.startsWith('/auth/')) { App.logout(false); throw new Error('Session expired'); }
             if (res.status === 429) {
                 const data = await res.json().catch(() => ({}));
                 throw { status: 429, data: data.detail || data };
@@ -2607,7 +2607,7 @@ body {
             return res.json();
         },
 
-        /** Token'lı POST isteği (FormData / Dosya) */
+        /** POST request with token (FormData / File) */
         async upload(endpoint, formData) {
             const token = localStorage.getItem(CONFIG.TOKEN_KEY);
             const res = await fetch(CONFIG.API_BASE + endpoint, {
@@ -2617,7 +2617,7 @@ body {
                 },
                 body: formData,
             });
-            if (res.status === 401 && !endpoint.startsWith('/auth/')) { App.logout(false); throw new Error('Oturum süresi doldu'); }
+            if (res.status === 401 && !endpoint.startsWith('/auth/')) { App.logout(false); throw new Error('Session expired'); }
             if (res.status === 429) {
                 const data = await res.json().catch(() => ({}));
                 throw { status: 429, data: data.detail || data };
@@ -2632,27 +2632,27 @@ body {
     };
 
     // =============================================
-    // ANA UYGULAMA SINIFi
+    // MAIN APPLICATION CLASS
     // =============================================
     const App = {
-        user: null,        // Mevcut kullanıcı bilgisi
-        quotas: null,      // Günlük kota bilgileri
+        user: null,        // Current user info
+        quotas: null,      // Daily quota info
         currentPage: 'home',
         pomodoroInterval: null,
         pomodoroSeconds: 25 * 60,
         pomodoroRunning: false,
-        flashcards: [],    // Tüm kayıtlı flashcardlar
-        flipSessionCards: [], // O anki Flip overlay'de gösterilecek kartlar (örn. sadece yeniler)
-        flipIndex: 0,      // 3D flip görünümündeki mevcut kart indeksi
-        chatHistory: [],   // Ders koçu sohbet geçmişi
-        quizQuestions: [], // Mevcut quiz soruları
-        quizAnswers: {},   // Kullanıcı cevapları
+        flashcards: [],    // All saved flashcards
+        flipSessionCards: [], // Cards to show in the current Flip overlay (e.g. only the new ones)
+        flipIndex: 0,      // Current card index in the 3D flip view
+        chatHistory: [],   // Study coach chat history
+        quizQuestions: [], // Current quiz questions
+        quizAnswers: {},   // User answers
 
         // -------------------------------------------
-        // BAŞLATMA — Splash Screen ile Cold Start Yönetimi
+        // INITIALIZATION — Cold Start Handling with Splash Screen
         // -------------------------------------------
         async init() {
-            if (!this._booted) {  // yeniden denemelerde olay dinleyicileri tekrar eklenmesin
+            if (!this._booted) {  // do not re-add event listeners on retries
                 this._booted = true;
                 this.bindEvents();
                 this.registerSW();
@@ -2660,14 +2660,14 @@ body {
 
             const token = localStorage.getItem(CONFIG.TOKEN_KEY);
             if (!token) {
-                // Token yoksa → Giriş ekranı
+                // No token → Login screen
                 this.hideSplash();
                 this.showAuth();
                 return;
             }
 
-            // Token varsa → Profili backend'den çek (NeonDB cold start beklenir)
-            $('splash-status').textContent = 'Veriler yükleniyor...';
+            // Token present → Fetch the profile from the backend (wait for NeonDB cold start)
+            $('splash-status').textContent = 'Loading data...';
             try {
                 const profile = await api.get('/profile/');
                 this.user = profile.user;
@@ -2676,13 +2676,13 @@ body {
                 this.hideSplash();
                 this.showApp();
             } catch (err) {
-                console.warn('Profil yüklenemedi:', err);
-                if (err instanceof Error && err.message === 'Oturum süresi doldu') {
-                    // api.get zaten oturumu kapattı ve giriş ekranını gösterdi
+                console.warn('Could not load profile:', err);
+                if (err instanceof Error && err.message === 'Session expired') {
+                    // api.get has already ended the session and shown the login screen
                     this.hideSplash();
                 } else if ((this._initRetries = (this._initRetries || 0) + 1) <= 5) {
-                    // Sunucu/ağ hatası (ör. veritabanı cold start): oturumu silmeden tekrar dene
-                    $('splash-status').textContent = 'Sunucuya ulaşılamadı, tekrar deneniyor...';
+                    // Server/network error (e.g. database cold start): retry without deleting the session
+                    $('splash-status').textContent = 'Could not reach the server, retrying...';
                     setTimeout(() => this.init(), 3000);
                 } else {
                     this.hideSplash();
@@ -2691,18 +2691,18 @@ body {
             }
         },
 
-        /** Splash screen'i gizle */
+        /** Hide the splash screen */
         hideSplash() {
             $('splash-screen').classList.add('hidden');
         },
 
-        /** Auth ekranını göster */
+        /** Show the auth screen */
         showAuth() {
             $('auth-screen').classList.add('active');
             $('app-container').classList.remove('active');
         },
 
-        /** Ana uygulamayı göster */
+        /** Show the main app */
         showApp() {
             $('auth-screen').classList.remove('active');
             $('app-container').classList.add('active');
@@ -2711,10 +2711,10 @@ body {
         },
 
         // -------------------------------------------
-        // OLAY BAĞLAYICILARI (Event Binding)
+        // EVENT BINDING
         // -------------------------------------------
         bindEvents() {
-            // Auth tab geçişi
+            // Auth tab switching
             document.querySelectorAll('[data-auth-tab]').forEach(tab => {
                 tab.addEventListener('click', () => {
                     document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
@@ -2726,29 +2726,29 @@ body {
                 });
             });
 
-            // Giriş formu
+            // Login form
             $('login-form').addEventListener('submit', (e) => { e.preventDefault(); this.handleLogin(); });
 
-            // Kayıt formu
+            // Register form
             $('register-form').addEventListener('submit', (e) => { e.preventDefault(); this.handleRegister(); });
 
-            // Alt navigasyon
+            // Bottom navigation
             document.querySelectorAll('.nav-item').forEach(item => {
                 item.addEventListener('click', () => this.navigateTo(item.dataset.page));
             });
 
-            // AI Araç kartları
+            // AI tool cards
             $('tool-solver').addEventListener('click', () => this.showSubPage('solver'));
             $('tool-summarizer').addEventListener('click', () => this.showSubPage('summarizer'));
 
-            // Geri butonları
+            // Back buttons
             $('solver-back-btn').addEventListener('click', () => this.hideSubPage('solver'));
             $('summarizer-back-btn').addEventListener('click', () => this.hideSubPage('summarizer'));
 
             // Pomodoro
             $('pomodoro-btn').addEventListener('click', () => this.togglePomodoro());
 
-            // Flashcard üretici
+            // Flashcard generator
             $('ocr-toggle-btn').addEventListener('click', () => this.toggleOCR());
             $('ocr-upload-area').addEventListener('click', () => $('ocr-file-input').click());
             $('ocr-file-input').addEventListener('change', (e) => this.handleOCRFile(e));
@@ -2761,13 +2761,13 @@ body {
             $('flip-done-btn').addEventListener('click', () => this.closeFlip());
             $('flip-close-btn').addEventListener('click', () => this.closeFlip());
 
-            // Soru Çözücü
+            // Question Solver
             $('solver-upload-zone').addEventListener('click', () => $('solver-file-input').click());
             $('solver-file-input').addEventListener('change', (e) => this.handleSolverFile(e));
             $('solver-submit-btn').addEventListener('click', () => this.solveProblem());
             $('solver-retry-btn').addEventListener('click', () => this.resetSolver());
 
-            // Sürükle-bırak — Solver
+            // Drag and drop — Solver
             const solverZone = $('solver-upload-zone');
             solverZone.addEventListener('dragover', (e) => { e.preventDefault(); solverZone.classList.add('dragover'); });
             solverZone.addEventListener('dragleave', () => solverZone.classList.remove('dragover'));
@@ -2780,7 +2780,7 @@ body {
                 }
             });
 
-            // Özetleyici
+            // Summarizer
             document.querySelectorAll('[data-summary-tab]').forEach(tab => {
                 tab.addEventListener('click', () => {
                     document.querySelectorAll('[data-summary-tab]').forEach(t => t.classList.remove('active'));
@@ -2796,24 +2796,24 @@ body {
             $('quiz-generate-btn').addEventListener('click', () => this.generateQuiz());
             $('quiz-retry-btn').addEventListener('click', () => this.resetQuiz());
 
-            // Ders Koçu
+            // Study Coach
             $('coach-send-btn').addEventListener('click', () => this.sendCoachMessage());
             $('coach-input').addEventListener('keydown', (e) => {
                 if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); this.sendCoachMessage(); }
             });
             $('coach-clear-btn').addEventListener('click', () => this.clearChat());
 
-            // Profil
+            // Profile
             $('logout-btn').addEventListener('click', () => this.logoutAndRevoke());
 
-            // Kota modal
+            // Quota modal
             $('quota-modal-close').addEventListener('click', () => {
                 $('quota-modal').classList.remove('active');
             });
         },
 
         // -------------------------------------------
-        // YETKİLENDİRME (AUTH)
+        // AUTHORIZATION (AUTH)
         // -------------------------------------------
         async handleLogin() {
             const email = $('login-email').value.trim();
@@ -2830,22 +2830,22 @@ body {
                 this.user = data.user;
                 localStorage.setItem(CONFIG.USER_KEY, JSON.stringify(data.user));
 
-                // Profil + kota bilgisini çek
+                // Fetch profile + quota info
                 try {
                     const profile = await api.get('/profile/');
                     this.quotas = profile.quotas;
                 } catch(e) {
-                    console.warn('Kota bilgisi çekilemedi:', e);
+                    console.warn('Could not fetch quota info:', e);
                 }
 
                 this.showApp();
             } catch (err) {
-                const msg = err?.data?.detail || err?.data || 'Giriş başarısız. Bilgilerinizi kontrol edin.';
-                $('auth-error').textContent = typeof msg === 'string' ? msg : 'Giriş başarısız.';
+                const msg = err?.data?.detail || err?.data || 'Login failed. Please check your credentials.';
+                $('auth-error').textContent = typeof msg === 'string' ? msg : 'Login failed.';
                 $('auth-error').classList.add('visible');
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = '<span>Giriş Yap</span>';
+                btn.innerHTML = '<span>Log In</span>';
             }
         },
 
@@ -2864,32 +2864,32 @@ body {
                 localStorage.setItem(CONFIG.TOKEN_KEY, data.access_token);
                 this.user = data.user;
                 localStorage.setItem(CONFIG.USER_KEY, JSON.stringify(data.user));
-                this.quotas = null; // Yeni kullanıcı — kota henüz oluşmadı
+                this.quotas = null; // New user — quota not created yet
                 this.showApp();
             } catch (err) {
-                const msg = err?.data?.detail || err?.data || 'Kayıt başarısız.';
-                $('auth-error').textContent = typeof msg === 'string' ? msg : 'Kayıt başarısız.';
+                const msg = err?.data?.detail || err?.data || 'Registration failed.';
+                $('auth-error').textContent = typeof msg === 'string' ? msg : 'Registration failed.';
                 $('auth-error').classList.add('visible');
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = '<span>Kayıt Ol</span>';
+                btn.innerHTML = '<span>Sign Up</span>';
             }
         },
 
-        /** Kullanıcı çıkışı: önce sunucuda tokenları geçersiz kıl (başarısız olsa da yerel çıkış yapılır) */
+        /** User logout: first invalidate tokens on the server (local logout happens even if this fails) */
         async logoutAndRevoke() {
             const token = localStorage.getItem(CONFIG.TOKEN_KEY);
             if (token) {
                 try {
                     await fetch(CONFIG.API_BASE + '/auth/logout', { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } });
                 } catch (e) {
-                    console.warn('Sunucu çıkışı başarısız:', e);
+                    console.warn('Server logout failed:', e);
                 }
             }
             this.logout();
         },
 
-        /** clearCards=false: oturum süresi dolduğunda kartlar yalnızca tarayıcıda olduğu için silinmez */
+        /** clearCards=false: when the session expires, cards are kept because they exist only in the browser */
         logout(clearCards = true) {
             localStorage.removeItem(CONFIG.TOKEN_KEY);
             localStorage.removeItem(CONFIG.USER_KEY);
@@ -2900,7 +2900,7 @@ body {
             this.pomodoroRunning = false;
             if (this.pomodoroInterval) clearInterval(this.pomodoroInterval);
             this.showAuth();
-            // Formları temizle
+            // Clear the forms
             $('login-email').value = '';
             $('login-password').value = '';
             $('register-name').value = '';
@@ -2909,21 +2909,21 @@ body {
         },
 
         // -------------------------------------------
-        // UI GÜNCELLEME
+        // UI UPDATE
         // -------------------------------------------
         updateUI() {
             if (!this.user) return;
 
             const name = this.user.display_name || this.user.email.split('@')[0];
             const initials = getInitials(name);
-            const planText = this.user.plan_type === 'PLUS' ? 'Plan: PLUS ÜYELİK' : 'Plan: STANDART ÜCRETSİZ';
+            const planText = this.user.plan_type === 'PLUS' ? 'Plan: PLUS MEMBERSHIP' : 'Plan: STANDARD FREE';
 
-            // Dashboard hoş geldin
+            // Dashboard welcome
             $('welcome-name').textContent = name;
             $('welcome-plan-text').textContent = planText;
             $('welcome-avatar').textContent = initials;
 
-            // Profil sayfası
+            // Profile page
             $('profile-name').textContent = name;
             $('profile-email').textContent = this.user.email;
             $('profile-avatar').textContent = initials;
@@ -2931,10 +2931,10 @@ body {
             const badge = $('profile-plan-badge');
             if (this.user.plan_type === 'PLUS') {
                 badge.className = 'plan-badge plus';
-                badge.innerHTML = '<span class="material-icons-round" style="font-size:14px;">star</span> PLUS ÜYELİK';
+                badge.innerHTML = '<span class="material-icons-round" style="font-size:14px;">star</span> PLUS MEMBERSHIP';
             } else {
                 badge.className = 'plan-badge free';
-                badge.innerHTML = '<span class="material-icons-round" style="font-size:14px;">star</span> STANDART ÜCRETSİZ';
+                badge.innerHTML = '<span class="material-icons-round" style="font-size:14px;">star</span> STANDARD FREE';
             }
 
             this.updateXpDisplay();
@@ -2949,18 +2949,18 @@ body {
             const xpInLevel = xp % 100;
             const pct = Math.min((xpInLevel / 100) * 100, 100);
 
-            $('xp-level-text').textContent = `Seviye ${level}`;
-            $('xp-streak-text').textContent = `${streak} Gün`;
+            $('xp-level-text').textContent = `Level ${level}`;
+            $('xp-streak-text').textContent = `${streak} Days`;
             $('xp-bar-numbers').textContent = `${xpInLevel} / 100`;
             $('xp-bar-fill').style.width = `${pct}%`;
-            $('xp-total-text').textContent = `Toplam ${xp} XP`;
+            $('xp-total-text').textContent = `Total ${xp} XP`;
 
             $('top-level').textContent = `LVL ${level}`;
             $('top-streak').textContent = streak;
             $('top-xp').textContent = xp;
         },
 
-        /** XP bildirimi toast */
+        /** XP notification toast */
         showXpToast(xpData) {
             if (!xpData) return;
             const toast = $('xp-toast');
@@ -2969,12 +2969,12 @@ body {
 
             text.innerHTML = `<span style="font-size:1.2rem;">⭐</span> +${Number(xpData.xp_earned) || 0} XP`;
 
-            let subText = `Toplam: ${Number(xpData.total_xp) || 0} XP • Seviye ${Number(xpData.level) || 1}`;
+            let subText = `Total: ${Number(xpData.total_xp) || 0} XP • Level ${Number(xpData.level) || 1}`;
             if (xpData.leveled_up) {
-                subText += ` 🎉 Seviye Atladın!`;
+                subText += ` 🎉 Level Up!`;
             }
             if (xpData.streak_count > 0) {
-                subText += ` • 🔥 ${Number(xpData.streak_count) || 0} Günlük Seri`;
+                subText += ` • 🔥 ${Number(xpData.streak_count) || 0} Day Streak`;
             }
             sub.innerHTML = subText;
 
@@ -2988,14 +2988,14 @@ body {
         async loadLeaderboard() {
             const list = $('leaderboard-list');
             const rankInfo = $('leaderboard-user-rank');
-            list.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:20px;">Yükleniyor...</p>';
+            list.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:20px;">Loading...</p>';
             rankInfo.textContent = '';
 
             try {
                 const data = await api.get('/profile/leaderboard');
 
                 if (!data.leaders || data.leaders.length === 0) {
-                    list.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:16px;">Henüz veri yok.</p>';
+                    list.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:16px;">No data yet.</p>';
                     return;
                 }
 
@@ -3010,7 +3010,7 @@ body {
                     return `
                         <div class="leaderboard-item ${isCurrentUser ? 'current-user' : ''}">
                             <div class="leaderboard-rank ${rankClass}">${Number(u.rank)}</div>
-                            <div class="leaderboard-name">${esc(u.display_name)} ${isCurrentUser ? '<span style="font-size:0.7rem;color:var(--accent-purple);">(sen)</span>' : ''}</div>
+                            <div class="leaderboard-name">${esc(u.display_name)} ${isCurrentUser ? '<span style="font-size:0.7rem;color:var(--accent-purple);">(you)</span>' : ''}</div>
                             <div class="leaderboard-level">Lvl ${Number(u.level)}</div>
                             <div class="leaderboard-xp">${Number(u.xp_points)} XP</div>
                         </div>
@@ -3018,29 +3018,29 @@ body {
                 }).join('');
 
                 if (data.user_rank) {
-                    rankInfo.textContent = `Sıralamada ${data.user_rank}. sıradasın`;
+                    rankInfo.textContent = `You are ranked #${data.user_rank}`;
                 } else {
                     rankInfo.textContent = '';
                 }
             } catch (e) {
-                list.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:16px;">Lider tablosu yüklenemedi.</p>';
+                list.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:16px;">Could not load the leaderboard.</p>';
             }
         },
 
-        /** Kota bilgilerini güncelle */
+        /** Update quota info */
         updateQuotas() {
             const quotaList = $('quota-list');
             if (!this.quotas) {
-                quotaList.innerHTML = '<p style="color: var(--text-muted); font-size: 0.85rem; padding: 12px 0;">Kota bilgileri yükleniyor...</p>';
+                quotaList.innerHTML = '<p style="color: var(--text-muted); font-size: 0.85rem; padding: 12px 0;">Loading quota info...</p>';
                 return;
             }
 
             const items = [
-                { label: '📸 Fotoğraftan Soru Çözme', count: this.quotas.image_upload_count, limit: this.quotas.image_upload_limit },
-                { label: '🃏 Flashcard Üretimi', count: this.quotas.flashcard_count, limit: this.quotas.flashcard_limit },
-                { label: '💬 AI Koç Mesajları', count: this.quotas.ai_coach_count, limit: this.quotas.ai_coach_limit },
-                { label: '📝 Quiz Oluşturma', count: this.quotas.quiz_count, limit: this.quotas.quiz_limit },
-                { label: '📄 Özet Oluşturma', count: this.quotas.summary_count, limit: this.quotas.summary_limit },
+                { label: '📸 Photo Question Solving', count: this.quotas.image_upload_count, limit: this.quotas.image_upload_limit },
+                { label: '🃏 Flashcard Generation', count: this.quotas.flashcard_count, limit: this.quotas.flashcard_limit },
+                { label: '💬 AI Coach Messages', count: this.quotas.ai_coach_count, limit: this.quotas.ai_coach_limit },
+                { label: '📝 Quiz Creation', count: this.quotas.quiz_count, limit: this.quotas.quiz_limit },
+                { label: '📄 Summary Creation', count: this.quotas.summary_count, limit: this.quotas.summary_limit },
             ];
 
             quotaList.innerHTML = items.map(item => {
@@ -3061,66 +3061,66 @@ body {
         },
 
         // -------------------------------------------
-        // NAVİGASYON
+        // NAVIGATION
         // -------------------------------------------
         navigateTo(page) {
-            // Alt sayfaları gizle
+            // Hide sub-pages
             document.querySelectorAll('.sub-page').forEach(sp => sp.classList.remove('active'));
 
-            // Ana sayfaları güncelle
+            // Update main pages
             document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
             const target = $('page-' + page);
             if (target) target.classList.add('active');
 
-            // Nav aktif öğesini güncelle
+            // Update the active nav item
             document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
             const navItem = $('nav-' + page);
             if (navItem) navItem.classList.add('active');
 
             this.currentPage = page;
 
-            // Profil sayfasına geçişte kota yenile
+            // Refresh quota when switching to the profile page
             if (page === 'profile') this.refreshProfile();
             if (page === 'leaderboard') this.loadLeaderboard();
         },
 
-        /** Alt sayfayı göster (solver, summarizer) */
+        /** Show a sub-page (solver, summarizer) */
         showSubPage(name) {
             $('page-home').classList.remove('active');
             $('page-' + name).classList.add('active');
         },
 
-        /** Alt sayfayı gizle */
+        /** Hide a sub-page */
         hideSubPage(name) {
             $('page-' + name).classList.remove('active');
             $('page-home').classList.add('active');
         },
 
         // -------------------------------------------
-        // POMODORO ZAMANLAYICI
+        // POMODORO TIMER
         // -------------------------------------------
         togglePomodoro() {
             if (this.pomodoroRunning) {
                 // Durdur
                 clearInterval(this.pomodoroInterval);
                 this.pomodoroRunning = false;
-                $('pomodoro-btn').textContent = 'Devam Et';
+                $('pomodoro-btn').textContent = 'Resume';
             } else if (this.pomodoroSeconds <= 0) {
-                // Sıfırla
+                // Reset
                 this.pomodoroSeconds = 25 * 60;
                 this.updatePomodoroDisplay();
-                $('pomodoro-btn').textContent = 'Derse Başla (Pomodoro)';
+                $('pomodoro-btn').textContent = 'Start Studying (Pomodoro)';
             } else {
-                // Başlat
+                // Start
                 this.pomodoroRunning = true;
-                $('pomodoro-btn').textContent = 'Durakla';
+                $('pomodoro-btn').textContent = 'Pause';
                 this.pomodoroInterval = setInterval(() => {
                     this.pomodoroSeconds--;
                     this.updatePomodoroDisplay();
                     if (this.pomodoroSeconds <= 0) {
                         clearInterval(this.pomodoroInterval);
                         this.pomodoroRunning = false;
-                        $('pomodoro-btn').textContent = 'Yeni Seans Başlat';
+                        $('pomodoro-btn').textContent = 'Start New Session';
                     }
                 }, 1000);
             }
@@ -3134,7 +3134,7 @@ body {
 
 
         // -------------------------------------------
-        // FLASHCARD SİSTEMİ
+        // FLASHCARD SYSTEM
         // -------------------------------------------
         toggleOCR() {
             const area = $('ocr-upload-area');
@@ -3149,13 +3149,13 @@ body {
             }
         },
 
-        /** Flashcard üret (metin veya OCR resimden) */
+        /** Generate flashcards (from text or an OCR image) */
         async generateFlashcards() {
             const notes = $('flashcard-notes').value.trim();
             const ocrFile = $('ocr-file-input').files[0];
 
             if (!notes && !ocrFile) {
-                alert('Lütfen ders notlarınızı girin veya resim yükleyin.');
+                alert('Please enter your study notes or upload an image.');
                 return;
             }
 
@@ -3180,7 +3180,7 @@ body {
                 this.showXpToast(result.xp_notification);
 
                 const newCards = result.cards || [];
-                // Yeni kartları localstorage'a ekle
+                // Add the new cards to localStorage
                 const cardsStr = localStorage.getItem('local_flashcards');
                 const existingCards = cardsStr ? JSON.parse(cardsStr) : [];
                 const updatedCards = [...newCards, ...existingCards];
@@ -3196,24 +3196,24 @@ body {
                     this.openFlip(0, newCards, true);
                 }
             } catch (err) {
-                this.handleQuotaError(err, 'Flashcard Üretimi');
+                this.handleQuotaError(err, 'Flashcard Generation');
             } finally {
                 btn.disabled = false;
                 loading.classList.remove('active');
             }
         },
 
-        /** Kayıtlı flashcardları yükle (Local Storage) */
+        /** Load saved flashcards (Local Storage) */
         async loadFlashcards() {
             try {
                 const cardsStr = localStorage.getItem('local_flashcards');
                 const cards = cardsStr ? JSON.parse(cardsStr) : [];
                 this.flashcards = cards;
-                $('saved-cards-title').textContent = `Bütün Kayıtlı Kartların (${cards.length})`;
+                $('saved-cards-title').textContent = `All Your Saved Cards (${cards.length})`;
 
                 const list = $('flashcard-list');
                 if (cards.length === 0) {
-                    list.innerHTML = '<p style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 16px 0;">Henüz kayıtlı kart yok.</p>';
+                    list.innerHTML = '<p style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 16px 0;">No saved cards yet.</p>';
                     return;
                 }
 
@@ -3224,20 +3224,20 @@ body {
                     </div>
                 `).join('');
             } catch (e) {
-                console.warn('Flashcardlar yüklenemedi:', e);
+                console.warn('Could not load flashcards:', e);
             }
         },
 
-        /** 3D Flip görünümünü aç */
+        /** Open the 3D flip view */
         openFlip(index, customCards = null, isNewGeneration = false) {
             this.flipSessionCards = customCards || this.flashcards;
             if (!this.flipSessionCards || this.flipSessionCards.length === 0) return;
             this.flipIndex = index;
             
             if (isNewGeneration) {
-                $('flip-title').textContent = 'Yapay Zeka Tarafından Üretilen Kartlar';
+                $('flip-title').textContent = 'AI-Generated Cards';
             } else {
-                $('flip-title').textContent = 'Kart Çalışması';
+                $('flip-title').textContent = 'Card Practice';
             }
             
             this.updateFlipCard();
@@ -3262,12 +3262,12 @@ body {
             if (!card) return;
             $('flip-front-text').textContent = card.front_text;
             $('flip-back-text').textContent = card.back_text;
-            $('flip-counter').textContent = `Kart ${this.flipIndex + 1} / ${this.flipSessionCards.length}`;
+            $('flip-counter').textContent = `Card ${this.flipIndex + 1} / ${this.flipSessionCards.length}`;
             
-            // Geri butonu gizle/göster
+            // Hide/show the Back button
             $('flip-prev-btn').style.display = this.flipIndex > 0 ? 'block' : 'none';
             
-            // Son karttayken Sonraki butonunu gizle, Tamamlandı butonunu göster
+            // On the last card, hide the Next button and show the Done button
             if (this.flipIndex === this.flipSessionCards.length - 1) {
                 $('flip-next-btn').style.display = 'none';
                 $('flip-done-btn').style.display = 'block';
@@ -3283,7 +3283,7 @@ body {
         },
 
         // -------------------------------------------
-        // SORU ÇÖZÜCÜ
+        // QUESTION SOLVER
         // -------------------------------------------
         solverFile: null,
 
@@ -3292,7 +3292,7 @@ body {
             if (!file) return;
             this.solverFile = file;
 
-            // Önizleme
+            // Preview
             const reader = new FileReader();
             reader.onload = (ev) => {
                 $('solver-preview-img').src = ev.target.result;
@@ -3326,7 +3326,7 @@ body {
                 $('solver-retry-container').style.display = 'block';
                 this.refreshProfile();
             } catch (err) {
-                this.handleQuotaError(err, 'Fotoğraftan Soru Çözme');
+                this.handleQuotaError(err, 'Photo Question Solving');
             } finally {
                 btn.disabled = false;
                 loading.classList.remove('active');
@@ -3346,7 +3346,7 @@ body {
         },
 
         // -------------------------------------------
-        // KONU ÖZETLEYİCİ
+        // TOPIC SUMMARIZER
         // -------------------------------------------
         async createSummary() {
             const activeTab = document.querySelector('[data-summary-tab].active');
@@ -3360,7 +3360,7 @@ body {
             }
 
             if (!content) {
-                alert('Lütfen bir URL veya metin girin.');
+                alert('Please enter a URL or text.');
                 return;
             }
 
@@ -3380,11 +3380,11 @@ body {
 
                 this.showXpToast(result.xp_notification);
 
-                output.innerHTML = `<h2>${esc(result.title || 'Özet')}</h2>` + renderMarkdown(result.content);
+                output.innerHTML = `<h2>${esc(result.title || 'Summary')}</h2>` + renderMarkdown(result.content);
                 output.classList.add('active');
                 this.refreshProfile();
             } catch (err) {
-                this.handleQuotaError(err, 'Özet Oluşturma');
+                this.handleQuotaError(err, 'Summary Creation');
             } finally {
                 btn.disabled = false;
                 loading.classList.remove('active');
@@ -3392,7 +3392,7 @@ body {
         },
 
         // -------------------------------------------
-        // QUIZ SİSTEMİ
+        // QUIZ SYSTEM
         // -------------------------------------------
         async generateQuiz() {
             const subject = $('quiz-subject').value.trim();
@@ -3400,7 +3400,7 @@ body {
             const topic = $('quiz-topic').value.trim();
 
             if (!subject || !topic) {
-                alert('Lütfen ders ve konu başlığını girin.');
+                alert('Please enter the subject and topic title.');
                 return;
             }
 
@@ -3412,7 +3412,7 @@ body {
             try {
                 const result = await api.post('/quiz/generate', {
                     subject,
-                    grade_level: grade_level || '9. Sınıf',
+                    grade_level: grade_level || 'Grade 9',
                     topic,
                     question_count: 5,
                 });
@@ -3424,7 +3424,7 @@ body {
                 this.renderQuiz();
                 this.refreshProfile();
             } catch (err) {
-                this.handleQuotaError(err, 'Quiz Oluşturma');
+                this.handleQuotaError(err, 'Quiz Creation');
             } finally {
                 btn.disabled = false;
                 loading.classList.remove('active');
@@ -3441,7 +3441,7 @@ body {
 
             container.innerHTML = this.quizQuestions.map((q, qi) => `
                 <div class="quiz-question-card" id="quiz-q-${qi}">
-                    <div class="quiz-question-num">Soru ${qi + 1} / ${this.quizQuestions.length}</div>
+                    <div class="quiz-question-num">Question ${qi + 1} / ${this.quizQuestions.length}</div>
                     <div class="quiz-question-text">${esc(q.question)}</div>
                     <div class="quiz-options">
                         ${q.options.map((opt, oi) => `
@@ -3456,18 +3456,18 @@ body {
             `).join('') + `
                 <button class="btn-primary" id="quiz-check-btn" style="width:100%; margin-top: 8px;" onclick="window._app.checkQuiz()">
                     <span class="material-icons-round">check</span>
-                    <span>Sınavı Kontrol Et</span>
+                    <span>Check Quiz</span>
                 </button>
             `;
         },
 
         selectQuizOption(qi, oi) {
-            // Eğer zaten cevaplandıysa (kontrol edildi) değişiklik yapma
+            // If it was already answered (checked), make no changes
             if (this.quizChecked) return;
 
             this.quizAnswers[qi] = oi;
 
-            // Seçimi güncelle
+            // Update the selection
             document.querySelectorAll(`[data-q="${qi}"]`).forEach(btn => btn.classList.remove('selected'));
             document.querySelector(`[data-q="${qi}"][data-o="${oi}"]`).classList.add('selected');
         },
@@ -3490,25 +3490,25 @@ body {
 
                 if (userAnswer === correct) score++;
 
-                // Açıklamayı göster
+                // Show the explanation
                 $(`quiz-exp-${qi}`).classList.add('visible');
             });
 
-            // Sonucu göster
+            // Show the result
             const total = this.quizQuestions.length;
             const pct = Math.round((score / total) * 100);
 
             $('quiz-score-num').textContent = pct;
-            $('quiz-result-text').textContent = pct >= 80 ? 'Harika! 🎉' : pct >= 50 ? 'İyi gidiyorsun! 💪' : 'Biraz daha çalışmalısın 📚';
-            $('quiz-result-detail').textContent = `${total} sorudan ${score} tanesini doğru cevapladın.`;
+            $('quiz-result-text').textContent = pct >= 80 ? 'Great! 🎉' : pct >= 50 ? 'You are doing well! 💪' : 'You need to study a bit more 📚';
+            $('quiz-result-detail').textContent = `You answered ${score} out of ${total} questions correctly.`;
 
-            // Sonucu göster
+            // Show the result
             const checkBtn = document.querySelector('#quiz-check-btn');
             if (checkBtn) checkBtn.style.display = 'none';
             $('quiz-result').classList.add('active');
 
-            // Backend'e kaydetme işlemi iptal edildi
-            // Quiz sonuçları artık kaydedilmiyor
+            // Saving to the backend has been cancelled
+            // Quiz results are no longer saved
         },
 
         resetQuiz() {
@@ -3522,7 +3522,7 @@ body {
         },
 
         // -------------------------------------------
-        // DERS KOÇU (AI COACH)
+        // STUDY COACH (AI COACH)
         // -------------------------------------------
         async sendCoachMessage() {
             const input = $('coach-input');
@@ -3531,10 +3531,10 @@ body {
 
             input.value = '';
 
-            // Kullanıcı mesajını ekle
+            // Add the user's message
             this.addChatBubble(message, 'user');
 
-            // Yazıyor animasyonu
+            // Typing animation
             const typingId = this.addTypingIndicator();
 
             try {
@@ -3556,9 +3556,9 @@ body {
             } catch (err) {
                 this.removeTypingIndicator(typingId);
                 if (err.status === 429) {
-                    this.handleQuotaError(err, 'AI Koç Mesajları');
+                    this.handleQuotaError(err, 'AI Coach Messages');
                 } else {
-                    this.addChatBubble('Bir hata oluştu. Lütfen tekrar dene.', 'ai');
+                    this.addChatBubble('An error occurred. Please try again.', 'ai');
                 }
             }
         },
@@ -3599,7 +3599,7 @@ body {
         },
 
         // -------------------------------------------
-        // PROFİL & KOTA YENİLEME
+        // PROFILE & QUOTA REFRESH
         // -------------------------------------------
         async refreshProfile() {
             try {
@@ -3609,29 +3609,29 @@ body {
                 localStorage.setItem(CONFIG.USER_KEY, JSON.stringify(this.user));
                 this.updateUI();
             } catch (e) {
-                console.warn('Profil yenilenemedi:', e);
+                console.warn('Could not refresh profile:', e);
             }
         },
 
         // -------------------------------------------
-        // KOTA HATA YÖNETİMİ
+        // QUOTA ERROR HANDLING
         // -------------------------------------------
         handleQuotaError(err, featureName) {
             if (err.status === 429) {
                 const data = err.data || {};
                 const limit = Number.isFinite(Number(data.limit)) ? Number(data.limit) : '?';
                 $('quota-modal-text').innerHTML =
-                    `Günlük ${featureName} limitinizi doldurdunuz (Limit: ${limit}/gün).<br>` +
-                    'Limitiniz yarın sıfırlanır, lütfen yarın tekrar deneyin.';
+                    `You have reached your daily ${featureName} limit (Limit: ${limit}/day).<br>` +
+                    'Your limit resets tomorrow, please try again then.';
                 $('quota-modal').classList.add('active');
             } else {
-                const msg = err?.data?.detail || err?.data || 'Bir hata oluştu.';
-                alert(typeof msg === 'string' ? msg : 'İşlem başarısız oldu.');
+                const msg = err?.data?.detail || err?.data || 'An error occurred.';
+                alert(typeof msg === 'string' ? msg : 'The operation failed.');
             }
         },
 
         // -------------------------------------------
-        // SERVICE WORKER KAYDI
+        // SERVICE WORKER REGISTRATION
         // -------------------------------------------
         registerSW() {
             if ('serviceWorker' in navigator) {
@@ -3643,10 +3643,10 @@ body {
         },
     };
 
-    // Global erişim (onclick handler'lar için)
+    // Global access (for onclick handlers)
     window._app = App;
 
-    // Uygulama başlat
+    // Start the app
     App.init();
 
 })();

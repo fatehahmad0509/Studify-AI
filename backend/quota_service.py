@@ -34,7 +34,7 @@ def get_limits(plan_type: str) -> dict:
 
 
 async def get_or_create_quota(user_id: int, db: AsyncSession) -> Quota:
-    """Bugünün kota satırını döndürür; eş zamanlı oluşturma yarışına karşı güvenlidir."""
+    """Returns today's quota row; safe against concurrent-creation races."""
     day = today()
     query = select(Quota).where(Quota.user_id == user_id, Quota.date == day)
     quota = (await db.execute(query)).scalars().first()
@@ -45,7 +45,7 @@ async def get_or_create_quota(user_id: int, db: AsyncSession) -> Quota:
         async with db.begin_nested():
             db.add(Quota(user_id=user_id, date=day))
     except IntegrityError:
-        pass  # Başka bir istek aynı anda oluşturdu
+        pass  # Another request created it at the same time
     await db.commit()
     return (await db.execute(query)).scalars().first()
 
@@ -63,9 +63,9 @@ def quota_exceeded(quota_type: str, plan_type: str) -> HTTPException:
 
 
 async def reserve_quota(user_id: int, quota_type: str, plan_type: str, db: AsyncSession) -> bool:
-    """Kotayı tek bir atomik UPDATE ile ayırır (kontrol + artırma ayrı adım değildir)."""
+    """Reserves quota with a single atomic UPDATE (check and increment are not separate steps)."""
     if quota_type not in QUOTA_TYPES:
-        raise ValueError(f"Bilinmeyen kota türü: {quota_type}")
+        raise ValueError(f"Unknown quota type: {quota_type}")
     await get_or_create_quota(user_id, db)
     column = getattr(Quota, quota_type)
     limit = get_limits(plan_type)[quota_type]
@@ -79,7 +79,7 @@ async def reserve_quota(user_id: int, quota_type: str, plan_type: str, db: Async
 
 
 async def release_quota(user_id: int, quota_type: str, db: AsyncSession) -> None:
-    """Başarısız bir işlemde ayrılan kotayı iade eder."""
+    """Refunds the reserved quota when an operation fails."""
     column = getattr(Quota, quota_type)
     await db.execute(
         update(Quota)
@@ -91,7 +91,7 @@ async def release_quota(user_id: int, quota_type: str, db: AsyncSession) -> None
 
 @asynccontextmanager
 async def reserved_quota(user: User, quota_type: str, db: AsyncSession):
-    """Kotayı ayırır; blok hata verirse iade eder, limit doluysa 429 döndürür."""
+    """Reserves quota; refunds it if the block raises, returns 429 if the limit is reached."""
     if not await reserve_quota(user.id, quota_type, user.plan_type, db):
         raise quota_exceeded(quota_type, user.plan_type)
     try:

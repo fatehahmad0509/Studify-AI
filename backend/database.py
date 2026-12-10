@@ -12,7 +12,7 @@ settings = get_settings()
 
 _is_postgres = settings.database_url.startswith("postgresql")
 
-# NullPool, NeonDB'nin harici pooler'ı ile kullanılırken önerilir.
+# NullPool is recommended when using NeonDB's external pooler.
 engine = create_async_engine(
     settings.database_url,
     poolclass=NullPool,
@@ -41,7 +41,7 @@ async def get_db():
             raise
 
 
-# Eski sürümlerde users tablosuna sonradan eklenen sütunlar (idempotent).
+# Columns added to the users table after earlier versions (idempotent).
 _USER_COLUMNS = {
     "xp_points": "INTEGER DEFAULT 0",
     "level": "INTEGER DEFAULT 1",
@@ -52,19 +52,19 @@ _USER_COLUMNS = {
 
 
 async def init_db():
-    from .models import Quota  # noqa: F401  (modeller Base.metadata'ya kayıtlı olmalı)
+    from .models import Quota  # noqa: F401  (models must be registered on Base.metadata)
 
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
         if _is_postgres:
-            # Gerçek hatalar artık yutulmuyor; IF NOT EXISTS zaten tekrar çalıştırmayı güvenli yapar.
+            # Real errors are no longer swallowed; IF NOT EXISTS already makes re-running safe.
             for column, ddl in _USER_COLUMNS.items():
                 await conn.execute(text(f"ALTER TABLE users ADD COLUMN IF NOT EXISTS {column} {ddl}"))
     await cleanup_old_quotas()
 
 
 async def cleanup_old_quotas() -> None:
-    """Eski kota satırlarını siler (açılışta ve arka planda periyodik olarak çalışır)."""
+    """Deletes old quota rows (runs at startup and periodically in the background)."""
     from .models import Quota
 
     async with engine.begin() as conn:

@@ -21,14 +21,14 @@ async def register(user_in: UserRegister, request: Request, db: AsyncSession = D
     if register_limiter.is_blocked(ip):
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Bu bağlantıdan çok fazla kayıt denemesi yapıldı. Lütfen daha sonra tekrar deneyin.",
+            detail="Too many registration attempts from this connection. Please try again later.",
         )
     register_limiter.record_failure(ip)
 
     email = user_in.email.lower()
     result = await db.execute(select(User).where(func.lower(User.email) == email))
     if result.scalars().first():
-        raise HTTPException(status_code=400, detail="Bu e-posta adresi zaten kullanımda.")
+        raise HTTPException(status_code=400, detail="This email address is already in use.")
 
     new_user = User(
         email=email,
@@ -38,9 +38,9 @@ async def register(user_in: UserRegister, request: Request, db: AsyncSession = D
     db.add(new_user)
     try:
         await db.commit()
-    except IntegrityError:  # eş zamanlı kayıt yarışı
+    except IntegrityError:  # concurrent registration race
         await db.rollback()
-        raise HTTPException(status_code=400, detail="Bu e-posta adresi zaten kullanımda.")
+        raise HTTPException(status_code=400, detail="This email address is already in use.")
     await db.refresh(new_user)
 
     access_token = create_access_token(data={"sub": str(new_user.id), "tv": new_user.token_version or 0})
@@ -54,7 +54,7 @@ async def login(user_in: UserLogin, request: Request, db: AsyncSession = Depends
     if login_limiter.is_blocked(email) or login_ip_limiter.is_blocked(ip):
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Çok fazla başarısız giriş denemesi. Lütfen 15 dakika sonra tekrar deneyin.",
+            detail="Too many failed login attempts. Please try again in 15 minutes.",
         )
 
     result = await db.execute(select(User).where(func.lower(User.email) == email))
@@ -65,7 +65,7 @@ async def login(user_in: UserLogin, request: Request, db: AsyncSession = Depends
         login_ip_limiter.record_failure(ip)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Hatalı e-posta veya şifre",
+            detail="Incorrect email or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
@@ -76,7 +76,7 @@ async def login(user_in: UserLogin, request: Request, db: AsyncSession = Depends
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 async def logout(current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
-    """Kullanıcının tüm mevcut tokenlarını geçersiz kılar."""
+    """Invalidates all of the user's existing tokens."""
     await db.execute(
         update(User).where(User.id == current_user.id).values(token_version=func.coalesce(User.token_version, 0) + 1)
     )

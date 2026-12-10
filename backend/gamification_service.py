@@ -9,7 +9,7 @@ XP_PER_LEVEL = 100
 
 
 def effective_streak(user: User) -> int:
-    """Salt okunur seri değeri: bir günden fazla ara verilmişse 0 gösterilir."""
+    """Read-only streak value: shows 0 if more than one day has been skipped."""
     if not user.last_action_date:
         return 0
     if (today() - user.last_action_date).days > 1:
@@ -31,7 +31,7 @@ def _touch_streak(user: User) -> None:
 
 
 async def add_xp(user_id: int, xp_amount: int, db: AsyncSession) -> dict:
-    # Eş zamanlı isteklerde XP kaybını önlemek için satırı kilitle
+    # Lock the row to avoid losing XP on concurrent requests
     result = await db.execute(select(User).where(User.id == user_id).with_for_update())
     user = result.scalars().first()
     if not user:
@@ -63,7 +63,7 @@ async def get_leaderboard(db: AsyncSession, limit: int = 50, current_user_id: in
     leaders = [
         {
             "rank": i + 1,
-            "display_name": u.display_name or "Anonim",
+            "display_name": u.display_name or "Anonymous",
             "xp_points": u.xp_points or 0,
             "level": u.level or 1,
             "streak_count": effective_streak(u),
@@ -76,7 +76,7 @@ async def get_leaderboard(db: AsyncSession, limit: int = 50, current_user_id: in
     if current_user_id is not None:
         me = (await db.execute(select(User).where(User.id == current_user_id))).scalars().first()
         if me:
-            # Tüm kullanıcıları belleğe çekmek yerine sayarak sıra bul
+            # Find the rank by counting instead of loading all users into memory
             ahead = await db.execute(
                 select(func.count()).select_from(User).where(
                     (func.coalesce(User.xp_points, 0) > (me.xp_points or 0))

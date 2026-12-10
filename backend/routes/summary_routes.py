@@ -19,7 +19,7 @@ async def create_summary(req: SummaryRequest, current_user: User = Depends(get_c
 
     xp_data = await add_xp(current_user.id, 10, db)
     return {
-        "title": result.get("title", "Özet"),
+        "title": result.get("title", "Summary"),
         "content": result.get("content", ""),
         "xp_notification": xp_data,
     }

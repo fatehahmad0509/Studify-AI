@@ -3,7 +3,7 @@ from typing import List, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
-MAX_PASSWORD_BYTES = 72  # bcrypt bu sınırın ötesini sessizce keser
+MAX_PASSWORD_BYTES = 72  # bcrypt silently truncates beyond this limit
 
 
 class UserInfo(BaseModel):
@@ -27,7 +27,7 @@ class UserRegister(BaseModel):
     @classmethod
     def password_fits_bcrypt(cls, v: str) -> str:
         if len(v.encode("utf-8")) > MAX_PASSWORD_BYTES:
-            raise ValueError(f"Şifre en fazla {MAX_PASSWORD_BYTES} bayt olabilir.")
+            raise ValueError(f"Password can be at most {MAX_PASSWORD_BYTES} bytes.")
         return v
 
     @field_validator("display_name")
@@ -35,7 +35,7 @@ class UserRegister(BaseModel):
     def clean_display_name(cls, v: str) -> str:
         v = " ".join(v.split())
         if not v:
-            raise ValueError("Görünen ad boş olamaz.")
+            raise ValueError("Display name cannot be empty.")
         return v
 
 

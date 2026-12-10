@@ -21,35 +21,35 @@ QUOTA_CLEANUP_INTERVAL = 6 * 60 * 60  # saniye
 
 
 async def _quota_cleanup_loop():
-    """Uzun süre açık kalan sunucularda eski kota satırlarının birikmesini önler."""
+    """Prevents old quota rows from piling up on long-running servers."""
     while True:
         await asyncio.sleep(QUOTA_CLEANUP_INTERVAL)
         try:
             await cleanup_old_quotas()
         except Exception:
-            logger.exception("Kota temizliği başarısız")
+            logger.exception("Quota cleanup failed")
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Uygulama başlarken tabloları oluştur
+    # Create tables when the app starts
     await init_db()
     cleanup_task = asyncio.create_task(_quota_cleanup_loop())
     yield
-    # Uygulama kapanırken arka plan görevini durdur ve bağlantıları temizle
+    # Stop the background task and clean up connections when the app shuts down
     cleanup_task.cancel()
     await engine.dispose()
 
 
 app = FastAPI(title="Studify API", lifespan=lifespan)
 
-# Frontend aynı origin'den servis edildiği için CORS varsayılan olarak kapalıdır.
-# Başka bir origin gerekiyorsa CORS_ORIGINS ortam değişkeniyle açıkça izin verin.
+# CORS is disabled by default because the frontend is served from the same origin.
+# If another origin is needed, allow it explicitly via the CORS_ORIGINS environment variable.
 if settings.cors_origins:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
-        allow_credentials=False,  # kimlik doğrulama Authorization başlığıyla yapılır
+        allow_credentials=False,  # authentication uses the Authorization header
         allow_methods=["GET", "POST"],
         allow_headers=["Authorization", "Content-Type"],
     )
@@ -64,7 +64,7 @@ CSP = (
     "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 )
 
-# /docs ve /redoc, Swagger UI/ReDoc dosyalarını CDN'den yükler; sıkı CSP bu sayfaları bozar.
+# /docs and /redoc load Swagger UI/ReDoc assets from a CDN; a strict CSP breaks these pages.
 DOCS_CSP = (
     "default-src 'self'; "
     "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
@@ -75,7 +75,7 @@ DOCS_CSP = (
 _DOCS_PATHS = ("/docs", "/redoc")
 
 
-# Resim sınırı 5 MB; multipart gövdesi handler çalışmadan önce okunduğu için üst sınır burada uygulanır.
+# Image limit is 5 MB; the multipart body is read before the handler runs, so the upper limit is enforced here.
 MAX_BODY_BYTES = 6 * 1024 * 1024
 
 
@@ -83,7 +83,7 @@ MAX_BODY_BYTES = 6 * 1024 * 1024
 async def limit_body_size(request: Request, call_next):
     length = request.headers.get("content-length")
     if length and length.isdigit() and int(length) > MAX_BODY_BYTES:
-        return JSONResponse(status_code=413, content={"detail": "İstek gövdesi çok büyük."})
+        return JSONResponse(status_code=413, content={"detail": "Request body is too large."})
     return await call_next(request)
 
 
@@ -106,14 +106,14 @@ async def ai_content_error_handler(request: Request, exc: AIContentError):
 
 @app.exception_handler(AIServiceError)
 async def ai_service_error_handler(request: Request, exc: AIServiceError):
-    logger.warning("AI servis hatası: %s (%r)", exc, exc.__cause__)
+    logger.warning("AI service error: %s (%r)", exc, exc.__cause__)
     return JSONResponse(
         status_code=502,
-        content={"detail": "Yapay zekâ şu anda yanıt veremiyor. Lütfen tekrar deneyin. Kotanız düşülmedi."},
+        content={"detail": "The AI cannot respond right now. Please try again. Your quota was not deducted."},
     )
 
 
-# API Rotaları
+# API Routes
 app.include_router(auth_routes.router, prefix="/api/auth", tags=["Auth"])
 app.include_router(flashcard_routes.router, prefix="/api/flashcards", tags=["Flashcards"])
 app.include_router(solver_routes.router, prefix="/api/solver", tags=["Solver"])

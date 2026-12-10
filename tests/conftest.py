@@ -1,11 +1,11 @@
 import os
 import tempfile
 
-# Ayarlar import sırasında okunduğu için ortam değişkenleri backend import edilmeden önce ayarlanır.
+# Settings are read at import time, so environment variables are set before the backend is imported.
 _db_file = os.path.join(tempfile.mkdtemp(), "test.db")
 os.environ["DATABASE_URL"] = f"sqlite+aiosqlite:///{_db_file}"
 os.environ["SECRET_KEY"] = "test-secret-key-that-is-long-enough-0123456789"
-os.environ["GEMINI_API_KEY"] = "DUMMY_KEY"  # demo mod: gerçek Gemini çağrısı yapılmaz
+os.environ["GEMINI_API_KEY"] = "DUMMY_KEY"  # demo mode: no real Gemini call is made
 
 import httpx
 import pytest_asyncio

@@ -15,10 +15,10 @@ from backend.schemas import QuizQuestion
 
 from .conftest import auth, register
 
-QUIZ = {"subject": "Mat", "grade_level": "9", "topic": "Sayılar", "question_count": 3}
+QUIZ = {"subject": "Math", "grade_level": "9", "topic": "Numbers", "question_count": 3}
 
 
-# ---------- Kimlik doğrulama ----------
+# ---------- Authentication ----------
 
 async def test_register_login_and_validation(client):
     bad = await client.post("/api/auth/register", json={"email": "x@example.com", "password": "short", "display_name": "X"})
@@ -113,7 +113,7 @@ PNG_BYTES = b"\x89PNG\r\n\x1a\n" + b"\x00" * 16
 async def test_upload_rejects_content_type_spoofing(client, token):
     r = await client.post("/api/solver/solve", files={"file": ("a.png", b"<html>not an image</html>", "image/png")}, headers=auth(token))
     assert r.status_code == 415
-    # Bildirilen tür ile gerçek içerik uyuşmalı
+    # The declared type must match the actual content
     r = await client.post("/api/solver/solve", files={"file": ("a.jpg", PNG_BYTES, "image/jpeg")}, headers=auth(token))
     assert r.status_code == 415
     quotas = (await client.get("/api/profile/", headers=auth(token))).json()["quotas"]
@@ -135,7 +135,7 @@ async def test_logout_revokes_existing_tokens(client, token):
     assert (await client.post("/api/auth/logout", headers=auth(token))).status_code == 204
     assert (await client.get("/api/profile/", headers=auth(token))).status_code == 401
     assert (await client.get("/api/profile/", headers=auth(other))).status_code == 401
-    # Yeniden giriş yeni, geçerli bir token verir
+    # Logging in again yields a new, valid token
     fresh = (await client.post("/api/auth/login", json={"email": "a@example.com", "password": "password123"})).json()["access_token"]
     assert (await client.get("/api/profile/", headers=auth(fresh))).status_code == 200
 
@@ -163,13 +163,13 @@ async def test_upload_validation(client, token):
     r = await client.post("/api/solver/solve", files={"file": ("a.png", PNG_BYTES, "image/png")}, headers=auth(token))
     assert r.status_code == 200
     assert set(r.json()) == {"solution", "xp_notification"}
-    # Reddedilen yüklemeler kota harcamamalı
+    # Rejected uploads must not consume quota
     quotas = (await client.get("/api/profile/", headers=auth(token))).json()["quotas"]
     assert quotas["image_upload_count"] == 1
 
 
 async def test_summary_non_youtube_url_is_400_and_refunded(client, token, monkeypatch):
-    monkeypatch.setattr(gemini_service, "client", object())  # demo modundan çık; ağa gitmeden hata alınır
+    monkeypatch.setattr(gemini_service, "client", object())  # leave demo mode; fails without touching the network
     r = await client.post("/api/summary/create", json={"content": "https://example.com/x", "content_type": "url"}, headers=auth(token))
     assert r.status_code == 400
     quotas = (await client.get("/api/profile/", headers=auth(token))).json()["quotas"]
@@ -202,11 +202,11 @@ async def test_streak_progression(client, token, monkeypatch):
             return await gamification_service.add_xp(uid, 10, db)
 
     assert (await act())["streak_count"] == 1
-    assert (await act())["streak_count"] == 1          # aynı gün
+    assert (await act())["streak_count"] == 1          # same day
     day = date(2026, 1, 11)
-    assert (await act())["streak_count"] == 2          # ertesi gün
+    assert (await act())["streak_count"] == 2          # next day
     day = date(2026, 1, 14)
-    # Ara verilmiş: okurken 0 gösterilir, aktivitede 1'e döner
+    # After a gap: reads as 0, returns to 1 on activity
     async with async_session_maker() as db:
         u = (await db.execute(select(User))).scalar_one()
         assert gamification_service.effective_streak(u) == 0
@@ -224,16 +224,16 @@ async def test_level_up_and_leaderboard(client, token, monkeypatch):
     assert [e["xp_points"] for e in lb["leaders"]] == [250, 50]
     assert lb["user_rank"] == 2
     assert [e["is_current_user"] for e in lb["leaders"]] == [False, True]
-    assert lb["leaders"][1]["display_name"] == "<b>Bob</b>"  # ham veri; kaçışı istemci yapar
+    assert lb["leaders"][1]["display_name"] == "<b>Bob</b>"  # raw data; the client does the escaping
 
 
-# ---------- Yapay zekâ çıktısı ----------
+# ---------- AI output ----------
 
 def test_extract_json_variants():
     assert _extract_json('```json\n[{"a": 1}]\n```', list) == [{"a": 1}]
-    assert _extract_json('Tabii! Şu: [{"a": 1}] umarım yardımcı olur', list) == [{"a": 1}]
+    assert _extract_json('Sure! Here: [{"a": 1}] hope that helps', list) == [{"a": 1}]
     with pytest.raises(AIServiceError):
-        _extract_json("hiç json yok", list)
+        _extract_json("no json at all", list)
     with pytest.raises(AIServiceError):
         _extract_json('{"a": 1}', list)
 
@@ -282,7 +282,7 @@ def test_youtube_id_extraction():
     assert svc._extract_youtube_id("https://example.com") == ""
 
 
-# ---------- Denetim sonrası regresyon testleri ----------
+# ---------- Post-audit regression tests ----------
 
 async def test_docs_page_gets_cdn_friendly_csp(client):
     docs = await client.get("/docs")
@@ -299,7 +299,7 @@ def test_failure_limiter_sweeps_stale_keys(monkeypatch):
     limiter = rate_limit.FailureLimiter(max_failures=3, window=60)
     for i in range(100):
         limiter.record_failure(f"x{i}@example.com")
-    now[0] += 120  # pencere doldu; bir daha sorgulanmayan anahtarlar bellekte kalmamalı
+    now[0] += 120  # window elapsed; keys that are never queried again must not stay in memory
     limiter.record_failure("yeni@example.com")
     assert list(limiter._hits) == ["yeni@example.com"]
 
@@ -316,12 +316,12 @@ async def test_client_ip_uses_trusted_forwarded_entry():
     from backend.rate_limit import client_ip
     req = SimpleNamespace(headers={"x-forwarded-for": "6.6.6.6, 1.2.3.4"}, client=SimpleNamespace(host="10.0.0.1"))
     assert client_ip(req, 0) == "10.0.0.1"
-    assert client_ip(req, 1) == "1.2.3.4"  # sahte soldaki girdi yok sayılır
+    assert client_ip(req, 1) == "1.2.3.4"  # the forged left-hand entry is ignored
     assert client_ip(SimpleNamespace(headers={}, client=SimpleNamespace(host="10.0.0.1")), 1) == "10.0.0.1"
 
 
 async def test_login_ip_limit_across_emails(client):
-    # Farklı e-postalarla deneme yapan tek IP, e-posta başına sınıra takılmadan da engellenir.
+    # A single IP trying different emails is blocked even without hitting the per-email limit.
     for i in range(30):
         r = await client.post("/api/auth/login", json={"email": f"u{i}@example.com", "password": "wrong-password"})
         assert r.status_code == 401
@@ -342,4 +342,4 @@ def test_proxy_hops_default_depends_on_render(monkeypatch):
     monkeypatch.setenv("RENDER", "true")
     assert Settings(_env_file=None).trusted_proxy_hops == 1  # ayar yok: Render'da otomatik 1
     monkeypatch.setenv("TRUSTED_PROXY_HOPS", "2")
-    assert Settings(_env_file=None).trusted_proxy_hops == 2  # açık ayar her zaman önceliklidir
+    assert Settings(_env_file=None).trusted_proxy_hops == 2  # an explicit setting always takes precedence

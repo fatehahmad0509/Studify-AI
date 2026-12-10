@@ -6,9 +6,9 @@ from .config import get_settings
 
 
 class FailureLimiter:
-    """Anahtar başına son `window` saniyedeki başarısız denemeleri sayan basit bellek-içi sınırlayıcı.
+    """Simple in-memory limiter that counts failed attempts per key in the last `window` seconds.
 
-    Tek süreç içindir; birden fazla worker/instance varsa IP bazlı sınırlama proxy'de yapılmalıdır.
+    It is per-process; with multiple workers/instances, IP-based limiting should be done at the proxy.
     """
 
     def __init__(self, max_failures: int, window: float):
@@ -31,7 +31,7 @@ class FailureLimiter:
         return len(self._prune(key)) >= self.max_failures
 
     def _sweep(self) -> None:
-        """Bir daha hiç sorgulanmayan anahtarların bellekte sonsuza dek kalmasını önler."""
+        """Prevents keys that are never queried again from staying in memory forever."""
         now = time.monotonic()
         if now - self._last_sweep < self.window:
             return
@@ -52,14 +52,14 @@ _warned_proxy = False
 
 
 def client_ip(request, trusted_proxy_hops: int) -> str:
-    """İstemci IP'si. Proxy arkasındaysa X-Forwarded-For'un sondan N. girdisi (proxy'nin eklediği) kullanılır;
-    soldaki girdiler istemci tarafından sahtelenebildiği için güvenilmez."""
+    """Client IP. Behind a proxy, the Nth-from-last X-Forwarded-For entry (the one the proxy added) is used;
+    entries further left are untrusted because the client can forge them."""
     global _warned_proxy
     if trusted_proxy_hops == 0 and not _warned_proxy and request.headers.get("x-forwarded-for"):
         _warned_proxy = True
         logging.getLogger("studify").warning(
-            "X-Forwarded-For görüldü ama TRUSTED_PROXY_HOPS=0: tüm kullanıcılar proxy IP'si altında tek sayılır. "
-            "Proxy arkasındaysanız TRUSTED_PROXY_HOPS ayarlayın (Render için 1)."
+            "X-Forwarded-For seen but TRUSTED_PROXY_HOPS=0: all users are counted as one under the proxy IP. "
+            "If you are behind a proxy, set TRUSTED_PROXY_HOPS (1 for Render)."
         )
     if trusted_proxy_hops > 0:
         parts = [p.strip() for p in request.headers.get("x-forwarded-for", "").split(",") if p.strip()]
@@ -69,7 +69,7 @@ def client_ip(request, trusted_proxy_hops: int) -> str:
 
 
 login_limiter = FailureLimiter(max_failures=10, window=15 * 60)
-# Farklı e-postalarla deneme yapan tek bir IP'yi sınırlar (e-posta bazlı sınır bunu yakalayamaz).
+# Limits a single IP trying many different emails (a per-email limit cannot catch this).
 login_ip_limiter = FailureLimiter(max_failures=30, window=15 * 60)
-# Her kayıt denemesi sayılır (başarılı olsun olmasın); sınırsız hesap açıp kota atlatmayı engeller.
+# Every registration attempt counts (successful or not); this prevents creating unlimited accounts to bypass quotas.
 register_limiter = FailureLimiter(max_failures=get_settings().register_max_per_hour, window=60 * 60)

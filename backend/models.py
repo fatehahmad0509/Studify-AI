@@ -18,7 +18,7 @@ class User(Base):
     streak_count = Column(Integer, default=0)
     last_action_date = Column(Date, nullable=True)
 
-    # Çıkışta artırılır; sürümü uyuşmayan eski JWT'ler reddedilir.
+    # Incremented on logout; old JWTs with a mismatched version are rejected.
     token_version = Column(Integer, nullable=False, default=0, server_default="0")
 
     quotas = relationship("Quota", back_populates="user", cascade="all, delete-orphan")

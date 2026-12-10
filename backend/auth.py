@@ -9,7 +9,7 @@ settings = get_settings()
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
-# Kullanıcı bulunamadığında da bcrypt çalıştırıp süre farkından e-posta sızmasını önler.
+# Runs bcrypt even when the user is not found, so timing differences cannot leak which emails exist.
 _DUMMY_HASH = pwd_context.hash("dummy-password-for-timing")
 
 

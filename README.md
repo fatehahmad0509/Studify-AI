@@ -1,61 +1,60 @@
 # Studify 🚀
 
-Studify, yapay zekâ destekli bir ders çalışma yardımcısıdır: notlardan flashcard ve quiz üretir, içerikleri özetler, fotoğraftaki soruları çözer ve oyunlaştırma (XP, seviye, günlük seri, lider tablosu) ile motivasyonu yüksek tutar.
+Studify is an AI-powered study assistant: it generates flashcards and quizzes from your notes, summarizes content, solves questions from photos, and keeps motivation high with gamification (XP, levels, daily streaks, leaderboard).
 
 ---
 
-## ✨ Özellikler
+## ✨ Features
 
-*   **Flashcard üretimi:** Metinden veya fotoğraftan (OCR) kartlar üretir. Kartlar sunucuda değil, **tarayıcının `localStorage`'ında** saklanır.
-*   **Quiz:** Ders, seviye ve konuya göre çoktan seçmeli test üretir.
-*   **Özetleyici:** Metni veya YouTube videosunu (altyazısı üzerinden) özetler.
-*   **Soru çözücü:** Fotoğraftaki soruyu adım adım çözer.
-*   **AI Koç:** Sohbet tabanlı ders koçu.
-*   **Oyunlaştırma:** XP, seviye, günlük seri ve lider tablosu.
-*   **Pomodoro zamanlayıcı:** Yalnızca tarayıcıda çalışır; seanslar kaydedilmez.
-*   **Günlük kotalar:** FREE/PLUS planlarına göre sınırlar (`backend/quota_service.py`). PLUS'a yükseltme akışı yoktur; plan şimdilik veritabanından (`users.plan_type`) elle değiştirilir.
-*   **Kimlik doğrulama:** JWT (bcrypt ile özetlenen parolalar).
-*   **PWA:** Ana ekrana eklenebilir. Çevrimdışı mod yoktur.
+*   **Flashcard generation:** Creates cards from text or from a photo (OCR). Cards are stored not on the server but in the **browser's `localStorage`**.
+*   **Quiz:** Generates multiple-choice tests by subject, level and topic.
+*   **Summarizer:** Summarizes text or a YouTube video (via its captions).
+*   **Question solver:** Solves the question in a photo step by step.
+*   **AI Coach:** Chat-based study coach.
+*   **Gamification:** XP, levels, daily streaks and a leaderboard.
+*   **Pomodoro timer:** Runs only in the browser; sessions are not saved.
+*   **Daily quotas:** Limits per FREE/PLUS plan (`backend/quota_service.py`). There is no PLUS upgrade flow; for now the plan is changed manually in the database (`users.plan_type`).
+*   **Authentication:** JWT (passwords hashed with bcrypt).
+*   **PWA:** Can be added to the home screen. There is no offline mode.
 
 ---
 
-## 🛠 Teknoloji
+## 🛠 Tech stack
 
 *   **Backend:** FastAPI (Python 3.11+), SQLAlchemy (async) + `asyncpg`
-*   **Veritabanı:** PostgreSQL (Neon ile test edilmiştir)
-*   **Yapay zekâ:** Google Gemini (`google-genai`), YouTube altyazıları için `youtube-transcript-api` (1.x)
-*   **Kimlik doğrulama:** `python-jose` (JWT), `passlib` + `bcrypt`
-*   **Frontend:** Tek dosyalık HTML/CSS/JS (`frontend/index.html`), FastAPI tarafından servis edilir
+*   **Database:** PostgreSQL (tested with Neon)
+*   **AI:** Google Gemini (`google-genai`), `youtube-transcript-api` (1.x) for YouTube captions
+*   **Authentication:** `python-jose` (JWT), `passlib` + `bcrypt`
+*   **Frontend:** Single-file HTML/CSS/JS (`frontend/index.html`), served by FastAPI
 
 ---
 
-## 📂 Proje yapısı
+## 📂 Project structure
 
 ```text
 Studify-AI/
 ├── backend/
-│   ├── main.py                  # Uygulama girişi, güvenlik başlıkları, hata yönetimi
-│   ├── config.py                # Ortam değişkenleri (SECRET_KEY zorunlu)
-│   ├── database.py, models.py   # Veritabanı bağlantısı ve modeller
-│   ├── schemas.py               # İstek/yanıt şemaları ve girdi sınırları
-│   ├── auth.py, dependencies.py # JWT ve mevcut kullanıcı
-│   ├── quota_service.py         # Atomik günlük kota
-│   ├── gamification_service.py  # XP, seviye, seri, lider tablosu
-│   ├── gemini_service.py        # Gemini entegrasyonu ve çıktı doğrulama
-│   ├── upload_utils.py          # Resim yükleme sınırları
-│   ├── rate_limit.py            # Giriş/kayıt sınırlayıcı
-│   ├── timeutil.py              # Tek saat dilimi (Europe/Istanbul)
+│   ├── main.py                  # App entry point, security headers, error handling
+│   ├── config.py                # Environment variables (SECRET_KEY is required)
+│   ├── database.py, models.py   # Database connection and models
+│   ├── schemas.py               # Request/response schemas and input limits
+│   ├── auth.py, dependencies.py # JWT and current user
+│   ├── quota_service.py         # Atomic daily quota
+│   ├── gamification_service.py  # XP, level, streak, leaderboard
+│   ├── gemini_service.py        # Gemini integration and output validation
+│   ├── upload_utils.py          # Image upload limits
+│   ├── rate_limit.py            # Login/registration rate limiter
+│   ├── timeutil.py              # Single time zone (Europe/Istanbul)
 │   └── routes/                  # auth, flashcards, quiz, summary, solver, coach, profile
 ├── frontend/                    # index.html, manifest.json, sw2.js, icons/
-├── tests/                       # pytest testleri
-├── changes.md                   # Denetim/değişiklik kaydı
+├── tests/                       # pytest tests
 ├── pytest.ini
 └── .env.example
 ```
 
 ---
 
-## ⚙️ Kurulum
+## ⚙️ Setup
 
 ```bash
 git clone https://github.com/fatehahmad0509/Studify-AI.git
@@ -65,57 +64,57 @@ python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r backend/requirements.txt
 
-cp .env.example .env               # ardından .env dosyasını doldurun
+cp .env.example .env               # then fill in the .env file
 ```
 
-`.env` içinde en az şunlar gerekir:
+At minimum, `.env` needs the following:
 
-| Değişken | Açıklama |
+| Variable | Description |
 |---|---|
-| `SECRET_KEY` | **Zorunlu**, en az 32 karakter. `python -c "import secrets; print(secrets.token_urlsafe(48))"` ile üretin. Zayıf/eksik değerle uygulama başlamaz. |
-| `DATABASE_URL` | `postgresql+asyncpg://kullanici:parola@host/veritabani` (`postgres://` ve `postgresql://` da kabul edilir; `?sslmode=...` gibi parametreler yok sayılır). |
-| `DATABASE_SSL` | Varsayılan `true`. Yerel SSL'siz PostgreSQL için `false` yapın. |
-| `GEMINI_API_KEY` | Boş, `DUMMY_KEY` veya `your_gemini_api_key` bırakılırsa uygulama demo yanıtları döndürür. |
-| `TRUSTED_PROXY_HOPS` | İsteğe bağlı. Ayarlanmazsa Render'da (`RENDER` değişkeni varsa) otomatik `1`, başka yerde `0`. Uygulamanın önündeki reverse proxy sayısı; kayıt sınırı için gerçek istemci IP'sini `X-Forwarded-For` üzerinden bulur. |
-| `REGISTER_MAX_PER_HOUR` | İsteğe bağlı, varsayılan `5`. IP başına saatlik kayıt denemesi sınırı. |
-| `CORS_ORIGINS` | İsteğe bağlı. Frontend başka bir origin'den servis edilecekse JSON listesi olarak verin; varsayılan: CORS kapalı. |
+| `SECRET_KEY` | **Required**, at least 32 characters. Generate one with `python -c "import secrets; print(secrets.token_urlsafe(48))"`. The app will not start with a weak or missing value. |
+| `DATABASE_URL` | `postgresql+asyncpg://user:password@host/database` (`postgres://` and `postgresql://` are also accepted; parameters such as `?sslmode=...` are ignored). |
+| `DATABASE_SSL` | Defaults to `true`. Set to `false` for local PostgreSQL without SSL. |
+| `GEMINI_API_KEY` | If left empty, `DUMMY_KEY` or `your_gemini_api_key`, the app returns demo responses. |
+| `TRUSTED_PROXY_HOPS` | Optional. If unset, it is automatically `1` on Render (when the `RENDER` variable exists) and `0` elsewhere. The number of reverse proxies in front of the app; used to find the real client IP via `X-Forwarded-For` for the registration limit. |
+| `REGISTER_MAX_PER_HOUR` | Optional, default `5`. Hourly registration attempt limit per IP. |
+| `CORS_ORIGINS` | Optional. If the frontend is served from a different origin, provide a JSON list; default: CORS disabled. |
 
-Çalıştırma (**repo kök dizininden**):
+Run (**from the repository root**):
 
 ```bash
 uvicorn backend.main:app --reload
 ```
 
-Uygulama `http://127.0.0.1:8000` adresinde açılır. API dokümanı: `/docs`.
+The app opens at `http://127.0.0.1:8000`. API docs: `/docs`.
 
 ---
 
-## 🧪 Testler
+## 🧪 Tests
 
 ```bash
 pip install -r backend/requirements-dev.txt
 pytest
 ```
 
-Testler geçici bir SQLite veritabanı ve demo Gemini modu kullanır; gerçek ağ çağrısı yapmaz.
+Tests use a temporary SQLite database and Gemini demo mode; they make no real network calls.
 
 ---
 
-## 🔒 Güvenlik notları
+## 🔒 Security notes
 
-*   Giriş denemeleri e-posta başına 15 dakikada 10, IP başına 15 dakikada 30 başarısız deneme ile sınırlıdır. Sınırlayıcı bellek içidir (tek süreç); birden fazla instance varsa IP bazlı sınırlamayı reverse proxy'de yapın.
-*   JWT, tarayıcıda `localStorage`'da tutulur ve 24 saat geçerlidir. "Çıkış" düğmesi `POST /api/auth/logout` ile kullanıcının tüm mevcut tokenlarını sunucuda geçersiz kılar (`users.token_version`); tek tek token iptali veya parola değişiminde otomatik iptal yoktur.
-*   Yüklenen resimlerin türü yalnızca `Content-Type` başlığına göre değil, dosya başlığındaki magic byte'lara göre de doğrulanır (JPEG, PNG, WEBP, HEIC/HEIF).
-*   Gemini çağrıları 60 sn ile sınırlıdır. İstek gövdesi sınırı (6 MB) yalnızca `Content-Length` olan isteklerde uygulanır; chunked istekler için reverse proxy'de de sınır koyun.
-*   `GEMINI_API_KEY` yoksa uygulama demo modda açılır ve başlangıçta uyarı loglar; production'da gerçek anahtar verin.
-*   Eski günlük kota satırları açılışta ve her 6 saatte bir silinir.
-*   Kayıt denemeleri IP başına saatte 5 ile sınırlıdır (`REGISTER_MAX_PER_HOUR`); sınırlayıcı bellek içidir. Render dışında bir reverse proxy arkasındaysanız `TRUSTED_PROXY_HOPS` değerini proxy sayısına ayarlayın (Render'da otomatik `1`); aksi halde tüm kullanıcılar proxy IP'si altında tek sayılır.
-*   Kayıt sırasında e-posta kullanımda ise 400 döner (e-posta doğrulaması yoktur).
-*   `backend/requirements.txt` içinde `bcrypt==3.2.0` sabitlenmiştir (`passlib` ile uyumlu sürüm; yükseltmeden önce parola doğrulamasını test edin).
-*   Şema değişiklikleri için migration aracı yoktur; `init_db` yalnızca eksik tabloları ve `users` sütunlarını ekler (mevcut veritabanlarında `token_version` sütunu açılışta otomatik eklenir; yalnızca PostgreSQL).
+*   Login attempts are limited to 10 failed attempts per email and 30 per IP in 15 minutes. The limiter is in-memory (single process); with multiple instances, do IP-based limiting at the reverse proxy.
+*   The JWT is kept in `localStorage` in the browser and is valid for 24 hours. The "Log out" button invalidates all of the user's existing tokens on the server via `POST /api/auth/logout` (`users.token_version`); there is no per-token revocation or automatic revocation on password change.
+*   The type of uploaded images is verified not only by the `Content-Type` header but also by the magic bytes in the file header (JPEG, PNG, WEBP, HEIC/HEIF).
+*   Gemini calls are limited to 60 seconds. The request body limit (6 MB) is applied only to requests with a `Content-Length`; also set a limit at the reverse proxy for chunked requests.
+*   Without `GEMINI_API_KEY`, the app starts in demo mode and logs a warning at startup; provide a real key in production.
+*   Old daily quota rows are deleted at startup and every 6 hours.
+*   Registration attempts are limited to 5 per hour per IP (`REGISTER_MAX_PER_HOUR`); the limiter is in-memory. If you are behind a reverse proxy other than Render, set `TRUSTED_PROXY_HOPS` to the number of proxies (automatically `1` on Render); otherwise all users are counted as one under the proxy IP.
+*   If the email is already in use during registration, 400 is returned (there is no email verification).
+*   `bcrypt==3.2.0` is pinned in `backend/requirements.txt` (a version compatible with `passlib`; test password verification before upgrading).
+*   There is no migration tool for schema changes; `init_db` only adds missing tables and `users` columns (on existing databases the `token_version` column is added automatically at startup; PostgreSQL only).
 
 ---
 
-## ⚖️ Lisans
+## ⚖️ License
 
-[PolyForm Noncommercial License 1.0.0](LICENSE). Kodu ticari olmayan amaçlarla okuyabilir, öğrenebilir ve kullanabilirsiniz; ticari kullanım yasaktır.
+[PolyForm Noncommercial License 1.0.0](LICENSE). You may read, learn from and use the code for non-commercial purposes; commercial use is prohibited.

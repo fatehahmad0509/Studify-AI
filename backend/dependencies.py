@@ -11,7 +11,7 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
 async def get_current_user(token: str = Depends(oauth2_scheme), db: AsyncSession = Depends(get_db)) -> User:
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Geçersiz kimlik bilgileri",
+        detail="Invalid credentials",
         headers={"WWW-Authenticate": "Bearer"},
     )
     payload = verify_token(token)
@@ -33,7 +33,7 @@ async def get_current_user(token: str = Depends(oauth2_scheme), db: AsyncSession
     if user is None:
         raise credentials_exception
 
-    # Çıkış yapılmış (token_version artmış) tokenlar geçersizdir.
+    # Tokens from before a logout (token_version incremented) are invalid.
     if payload.get("tv", 0) != (user.token_version or 0):
         raise credentials_exception
         
