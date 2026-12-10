@@ -56,3 +56,7 @@
 - AUD4-004: README'deki yanlış "passlib 1.7.4 uyumu" ifadesi düzeltildi (requirements `passlib==1.9.6` sabitliyor).
 - Önceki kayıttaki "sonuç aşağıdaki çalıştırmada doğrulandı" notu: bu turda `pytest` 28 passed.
 - Testler: `pytest` 28 passed; `node --check` JS PASSED. Tarayıcıda denenmedi (NOT RUN).
+
+## 2026-12-10 — BUG-005 (markdown çıktısı)
+- BUG-005 (MEDIUM): `renderMarkdown` yeniden yazıldı (`frontend/index.html`). Önceden her liste maddesi ayrı `<ul>` + `<br>` üretiyordu, `2 * 3 * 4` gibi çarpma ifadeleri italiğe dönüşüyordu ve numaralı listeler desteklenmiyordu. Artık satır tabanlı ayrıştırma: gruplanmış `<ul>/<ol>`, yalnızca bitişik işaretli `*italik*`, kod aralıkları korunur. Girdi hâlâ önce `esc()` ile kaçışlanır.
+- Testler: node ile 5 örnek girdi (liste, çarpma, numaralı liste, satır içi kod, XSS denemesi) PASSED; `node --check` PASSED. `pytest` ve tarayıcı testi NOT RUN.

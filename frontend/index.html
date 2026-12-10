@@ -2508,33 +2508,50 @@ body {
         }[c]));
     }
 
+    /** Satır içi biçimlendirme (girdi zaten kaçışlanmış olmalı) */
+    function renderInline(line) {
+        const codes = [];
+        // Kod aralıklarını önce ayır: içlerindeki * biçimlendirilmesin
+        line = line.replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return '@@C' + (codes.length - 1) + '@@'; });
+        line = line
+            .replace(/\*\*(?=\S)(.+?)(?<=\S)\*\*/g, '<strong>$1</strong>')
+            // Yalnızca bitişik işaretli *italik*; "2 * 3 * 4" gibi çarpma ifadelerine dokunma
+            .replace(/(?<![*\w])\*(?=\S)([^*]+?)(?<=\S)\*(?![*\w])/g, '<em>$1</em>');
+        return line.replace(/@@C(\d+)@@/g, (_, i) => '<code>' + codes[Number(i)] + '</code>');
+    }
+
     /** Basit markdown'ı HTML'e dönüştür (girdi önce kaçışlanır) */
     function renderMarkdown(text) {
         if (!text) return '';
-        let html = esc(text)
-            // Başlıklar
-            .replace(/^### (.+)$/gm, '<h3>$1</h3>')
-            .replace(/^## (.+)$/gm, '<h2>$1</h2>')
-            .replace(/^# (.+)$/gm, '<h1>$1</h1>')
-            // Kalın
-            .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-            // İtalik
-            .replace(/\*(.+?)\*/g, '<em>$1</em>')
-            // Kod bloku
-            .replace(/`([^`]+)`/g, '<code>$1</code>')
-            // Sırasız liste
-            .replace(/^\* (.+)$/gm, '<li>$1</li>')
-            .replace(/^- (.+)$/gm, '<li>$1</li>')
-            // Paragraflar
-            .replace(/\n\n/g, '</p><p>')
-            .replace(/\n/g, '<br>');
+        const out = [];
+        let list = null;   // 'ul' | 'ol' | null
+        let para = [];
 
-        // Liste öğelerini sarma
-        html = html.replace(/(<li>.*?<\/li>)/gs, '<ul>$1</ul>');
-        // Ardışık ul etiketlerini birleştir
-        html = html.replace(/<\/ul>\s*<ul>/g, '');
+        const closeList = () => { if (list) { out.push('</' + list + '>'); list = null; } };
+        const flushPara = () => { if (para.length) { out.push('<p>' + para.map(renderInline).join('<br>') + '</p>'); para = []; } };
 
-        return '<p>' + html + '</p>';
+        for (const raw of esc(text).split('\n')) {
+            const line = raw.trimEnd();
+            let m;
+            if (!line.trim()) { flushPara(); closeList(); continue; }
+            if ((m = line.match(/^(#{1,3}) (.+)$/))) {
+                flushPara(); closeList();
+                out.push('<h' + m[1].length + '>' + renderInline(m[2]) + '</h' + m[1].length + '>');
+            } else if ((m = line.match(/^\s*[*-] (.+)$/))) {
+                flushPara();
+                if (list !== 'ul') { closeList(); out.push('<ul>'); list = 'ul'; }
+                out.push('<li>' + renderInline(m[1]) + '</li>');
+            } else if ((m = line.match(/^\s*\d+[.)] (.+)$/))) {
+                flushPara();
+                if (list !== 'ol') { closeList(); out.push('<ol>'); list = 'ol'; }
+                out.push('<li>' + renderInline(m[1]) + '</li>');
+            } else {
+                closeList();
+                para.push(line);
+            }
+        }
+        flushPara(); closeList();
+        return out.join('');
     }
 
     /** Kullanıcı adından avatar başharfleri */
