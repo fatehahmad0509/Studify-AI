@@ -22,3 +22,11 @@
 - Testler: arayüz metni değişikliği; backend testleri etkilenmedi (önceki çalıştırma: 23 passed, bu değişiklikten sonra yeniden çalıştırılmadı).
 
 - SEC-001: `POST /api/auth/register` için IP başına saatlik sınır (varsayılan 5). `TRUSTED_PROXY_HOPS` ile proxy arkasında `X-Forwarded-For` sondan okunur (`backend/rate_limit.py`, `config.py`, `routes/auth_routes.py`). Testler: 2 yeni test, toplam 25 passed.
+
+## 2026-12-10 — Denetim düzeltmeleri (SEC-A/C, BUG-A)
+- SEC-A: İstek gövdesi için 6 MB üst sınır; `Content-Length` bunu aşarsa 413 (`backend/main.py`). Not: `Content-Length` göndermeyen (chunked) istekler bu kontrolle yakalanmaz; proxy sınırı da önerilir.
+- SEC-C: `POST /api/auth/login` için IP başına 15 dakikada 30 başarısız deneme sınırı eklendi (`backend/rate_limit.py`, `routes/auth_routes.py`). E-posta bazlı kilit korunuyor; bu kilitle hedefli kilitleme (lockout DoS) riski tamamen kalkmadı.
+- BUG-A: Çıkışta `local_flashcards` temizleniyor (`frontend/index.html`).
+- Temizlik: `gemini_service.py` içinde yanlış yerdeki yorum düzeltildi.
+- Açık bırakılanlar: SEC-B (`TRUSTED_PROXY_HOPS` varsayılanı 0; proxy arkasında elle ayarlanmalı), SEC-D (Gemini timeout), SEC-E, SEC-F.
+- Testler: 2 yeni test (`tests/test_api.py`). Sonuç: 27 passed.

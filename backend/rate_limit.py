@@ -58,5 +58,7 @@ def client_ip(request, trusted_proxy_hops: int) -> str:
 
 
 login_limiter = FailureLimiter(max_failures=10, window=15 * 60)
+# Farklı e-postalarla deneme yapan tek bir IP'yi sınırlar (e-posta bazlı sınır bunu yakalayamaz).
+login_ip_limiter = FailureLimiter(max_failures=30, window=15 * 60)
 # Her kayıt denemesi sayılır (başarılı olsun olmasın); sınırsız hesap açıp kota atlatmayı engeller.
 register_limiter = FailureLimiter(max_failures=get_settings().register_max_per_hour, window=60 * 60)

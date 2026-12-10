@@ -75,6 +75,18 @@ DOCS_CSP = (
 _DOCS_PATHS = ("/docs", "/redoc")
 
 
+# Resim sınırı 5 MB; multipart gövdesi handler çalışmadan önce okunduğu için üst sınır burada uygulanır.
+MAX_BODY_BYTES = 6 * 1024 * 1024
+
+
+@app.middleware("http")
+async def limit_body_size(request: Request, call_next):
+    length = request.headers.get("content-length")
+    if length and length.isdigit() and int(length) > MAX_BODY_BYTES:
+        return JSONResponse(status_code=413, content={"detail": "İstek gövdesi çok büyük."})
+    return await call_next(request)
+
+
 @app.middleware("http")
 async def security_headers(request: Request, call_next):
     response = await call_next(request)

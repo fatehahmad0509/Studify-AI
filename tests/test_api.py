@@ -318,3 +318,17 @@ async def test_client_ip_uses_trusted_forwarded_entry():
     assert client_ip(req, 0) == "10.0.0.1"
     assert client_ip(req, 1) == "1.2.3.4"  # sahte soldaki girdi yok sayılır
     assert client_ip(SimpleNamespace(headers={}, client=SimpleNamespace(host="10.0.0.1")), 1) == "10.0.0.1"
+
+
+async def test_login_ip_limit_across_emails(client):
+    # Farklı e-postalarla deneme yapan tek IP, e-posta başına sınıra takılmadan da engellenir.
+    for i in range(30):
+        r = await client.post("/api/auth/login", json={"email": f"u{i}@example.com", "password": "wrong-password"})
+        assert r.status_code == 401
+    r = await client.post("/api/auth/login", json={"email": "other@example.com", "password": "wrong-password"})
+    assert r.status_code == 429
+
+
+async def test_oversized_body_rejected(client):
+    r = await client.post("/api/auth/login", content=b"x" * (6 * 1024 * 1024 + 1), headers={"Content-Type": "application/json"})
+    assert r.status_code == 413

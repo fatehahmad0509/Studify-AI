@@ -12,7 +12,7 @@ import pytest_asyncio
 
 from backend.database import Base, engine
 from backend.main import app
-from backend.rate_limit import login_limiter, register_limiter
+from backend.rate_limit import login_ip_limiter, login_limiter, register_limiter
 
 
 @pytest_asyncio.fixture(autouse=True)
@@ -21,6 +21,7 @@ async def fresh_db():
         await conn.run_sync(Base.metadata.drop_all)
         await conn.run_sync(Base.metadata.create_all)
     login_limiter._hits.clear()
+    login_ip_limiter._hits.clear()
     register_limiter._hits.clear()
     yield
 

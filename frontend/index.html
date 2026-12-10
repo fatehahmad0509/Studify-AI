@@ -2866,6 +2866,7 @@ body {
         logout() {
             localStorage.removeItem(CONFIG.TOKEN_KEY);
             localStorage.removeItem(CONFIG.USER_KEY);
+            localStorage.removeItem('local_flashcards');
             this.user = null;
             this.quotas = null;
             this.chatHistory = [];

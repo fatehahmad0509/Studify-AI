@@ -9,7 +9,7 @@ from ..database import get_db
 from ..dependencies import get_current_user
 from ..models import User
 from ..config import get_settings
-from ..rate_limit import client_ip, login_limiter, register_limiter
+from ..rate_limit import client_ip, login_ip_limiter, login_limiter, register_limiter
 from ..schemas import TokenResponse, UserLogin, UserRegister
 
 router = APIRouter()
@@ -48,9 +48,10 @@ async def register(user_in: UserRegister, request: Request, db: AsyncSession = D
 
 
 @router.post("/login", response_model=TokenResponse)
-async def login(user_in: UserLogin, db: AsyncSession = Depends(get_db)):
+async def login(user_in: UserLogin, request: Request, db: AsyncSession = Depends(get_db)):
     email = user_in.email.lower()
-    if login_limiter.is_blocked(email):
+    ip = client_ip(request, get_settings().trusted_proxy_hops)
+    if login_limiter.is_blocked(email) or login_ip_limiter.is_blocked(ip):
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail="Çok fazla başarısız giriş denemesi. Lütfen 15 dakika sonra tekrar deneyin.",
@@ -61,6 +62,7 @@ async def login(user_in: UserLogin, db: AsyncSession = Depends(get_db)):
 
     if not verify_password(user_in.password, user.password_hash if user else None):
         login_limiter.record_failure(email)
+        login_ip_limiter.record_failure(ip)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Hatalı e-posta veya şifre",
