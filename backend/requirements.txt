@@ -1,15 +1,15 @@
-fastapi>=0.115.0
-uvicorn[standard]>=0.30.0
-sqlalchemy[asyncio]>=2.0.0
-asyncpg>=0.30.0
-python-jose[cryptography]>=3.4.0
-passlib>=1.7.4
-# passlib 1.7.4 ile uyumlu son sürüm; yükseltmeden önce parola doğrulamasını test edin
+fastapi==0.166.0
+uvicorn[standard]==0.56.0
+sqlalchemy[asyncio]==2.1.10
+asyncpg==0.32.0
+python-jose[cryptography]==3.5.0
+passlib==1.9.6
+# passlib ile uyumlu sürüm; yükseltmeden önce parola doğrulamasını test edin
 bcrypt==3.2.0
-python-multipart>=0.0.9
-pydantic-settings>=2.0.0
-google-genai>=1.0.0
-email-validator>=2.0.0
+python-multipart==0.0.34
+pydantic-settings==2.16.4
+google-genai==3.9.0
+email-validator==2.4.0
 # 1.x API'si (YouTubeTranscriptApi().fetch) kullanılır; get_transcript 1.0'da kaldırıldı
-youtube-transcript-api>=1.0.0
-tzdata>=2024.1
+youtube-transcript-api==1.2.6
+tzdata==2026.6

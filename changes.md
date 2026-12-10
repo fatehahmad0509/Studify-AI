@@ -43,3 +43,8 @@
 ## 2026-12-10 — BUG-001 düzeltmesi (frontend geri yüklendi)
 - BUG-001: `635894c` yalnızca bildirim izni kodunu kaldıracakken `frontend/index.html`'den 529 satır silmişti (flashcard, soru çözücü, özet, quiz, koç, OCR, flip kart, `refreshProfile`, `handleQuotaError`, `registerSW`). Dosya `ec4f41f` sürümünden geri yüklendi; yalnızca `Notification.requestPermission` bloğu çıkarıldı. Önceki AUD3-005 kaydı bu silmeyi yanlış tanımlıyordu.
 - Testler: JS sözdizimi kontrolü (node --check) PASSED. Frontend için otomatik test yok; tarayıcıda denenmedi (NOT RUN).
+
+## 2026-12-10 — ARCH-001 (proxy varsayılanı) ve bağımlılık sabitleme
+- ARCH-001: `TRUSTED_PROXY_HOPS` ayarlanmamışsa Render'da (`RENDER` ortam değişkeni) otomatik 1 oluyor; aksi halde 0. Açıkça verilen değer her zaman önceliklidir. Böylece Render'da tüm kullanıcılar tek IP sayılıp kayıt/giriş sınırlarının siteyi kilitlemesi engellenir (`backend/config.py`, `.env.example`, `README.md`).
+- Bağımlılıklar `==` ile sabitlendi; geçişli bağımlılıklar için `backend/requirements.lock` eklendi (Python 3.12.10 ile üretildi).
+- Testler: yeni `test_proxy_hops_default_depends_on_render`; sonuç aşağıdaki çalıştırmada doğrulandı.

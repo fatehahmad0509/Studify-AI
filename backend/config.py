@@ -1,7 +1,8 @@
+import os
 from functools import lru_cache
 from urllib.parse import urlparse, urlunparse
 
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 MIN_SECRET_LENGTH = 32
@@ -19,10 +20,17 @@ class Settings(BaseSettings):
     # Frontend başka bir origin'den servis edilirse: CORS_ORIGINS=["https://ornek.com"]
     cors_origins: list[str] = []
     # Uygulama kaç reverse proxy'nin arkasında? 0 = proxy yok (doğrudan bağlantı IP'si kullanılır).
-    # Render gibi tek proxy'li ortamlarda TRUSTED_PROXY_HOPS=1 yapın; X-Forwarded-For sondan okunur.
-    trusted_proxy_hops: int = 0
+    # Ayarlanmazsa: Render'da (RENDER ortam değişkeni varsa) 1, aksi halde 0. X-Forwarded-For sondan okunur.
+    trusted_proxy_hops: int | None = None
     # Aynı IP'den saatte en fazla kaç kayıt denemesi yapılabilir.
     register_max_per_hour: int = 5
+
+    @model_validator(mode="after")
+    def default_proxy_hops(self) -> "Settings":
+        # Render her isteği kendi proxy'si üzerinden iletir; 0 kalırsa tüm kullanıcılar tek IP sayılır.
+        if self.trusted_proxy_hops is None:
+            self.trusted_proxy_hops = 1 if os.environ.get("RENDER") else 0
+        return self
 
     @field_validator("secret_key")
     @classmethod

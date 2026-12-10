@@ -332,3 +332,14 @@ async def test_login_ip_limit_across_emails(client):
 async def test_oversized_body_rejected(client):
     r = await client.post("/api/auth/login", content=b"x" * (6 * 1024 * 1024 + 1), headers={"Content-Type": "application/json"})
     assert r.status_code == 413
+
+
+def test_proxy_hops_default_depends_on_render(monkeypatch):
+    from backend.config import Settings
+    monkeypatch.delenv("TRUSTED_PROXY_HOPS", raising=False)
+    monkeypatch.delenv("RENDER", raising=False)
+    assert Settings(_env_file=None).trusted_proxy_hops == 0
+    monkeypatch.setenv("RENDER", "true")
+    assert Settings(_env_file=None).trusted_proxy_hops == 1  # ayar yok: Render'da otomatik 1
+    monkeypatch.setenv("TRUSTED_PROXY_HOPS", "2")
+    assert Settings(_env_file=None).trusted_proxy_hops == 2  # açık ayar her zaman önceliklidir

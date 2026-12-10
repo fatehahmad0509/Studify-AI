@@ -76,7 +76,7 @@ cp .env.example .env               # ardından .env dosyasını doldurun
 | `DATABASE_URL` | `postgresql+asyncpg://kullanici:parola@host/veritabani` (`postgres://` ve `postgresql://` da kabul edilir; `?sslmode=...` gibi parametreler yok sayılır). |
 | `DATABASE_SSL` | Varsayılan `true`. Yerel SSL'siz PostgreSQL için `false` yapın. |
 | `GEMINI_API_KEY` | Boş, `DUMMY_KEY` veya `your_gemini_api_key` bırakılırsa uygulama demo yanıtları döndürür. |
-| `TRUSTED_PROXY_HOPS` | İsteğe bağlı, varsayılan `0`. Uygulamanın önündeki reverse proxy sayısı; kayıt sınırı için gerçek istemci IP'sini `X-Forwarded-For` üzerinden bulur. |
+| `TRUSTED_PROXY_HOPS` | İsteğe bağlı. Ayarlanmazsa Render'da (`RENDER` değişkeni varsa) otomatik `1`, başka yerde `0`. Uygulamanın önündeki reverse proxy sayısı; kayıt sınırı için gerçek istemci IP'sini `X-Forwarded-For` üzerinden bulur. |
 | `REGISTER_MAX_PER_HOUR` | İsteğe bağlı, varsayılan `5`. IP başına saatlik kayıt denemesi sınırı. |
 | `CORS_ORIGINS` | İsteğe bağlı. Frontend başka bir origin'den servis edilecekse JSON listesi olarak verin; varsayılan: CORS kapalı. |
 
@@ -109,7 +109,7 @@ Testler geçici bir SQLite veritabanı ve demo Gemini modu kullanır; gerçek a�
 *   Gemini çağrıları 60 sn ile sınırlıdır. İstek gövdesi sınırı (6 MB) yalnızca `Content-Length` olan isteklerde uygulanır; chunked istekler için reverse proxy'de de sınır koyun.
 *   `GEMINI_API_KEY` yoksa uygulama demo modda açılır ve başlangıçta uyarı loglar; production'da gerçek anahtar verin.
 *   Eski günlük kota satırları açılışta ve her 6 saatte bir silinir.
-*   Kayıt denemeleri IP başına saatte 5 ile sınırlıdır (`REGISTER_MAX_PER_HOUR`); sınırlayıcı bellek içidir. Reverse proxy arkasındaysanız `TRUSTED_PROXY_HOPS` değerini proxy sayısına (ör. Render için `1`) ayarlayın; aksi halde tüm kullanıcılar proxy IP'si altında tek sayılır.
+*   Kayıt denemeleri IP başına saatte 5 ile sınırlıdır (`REGISTER_MAX_PER_HOUR`); sınırlayıcı bellek içidir. Render dışında bir reverse proxy arkasındaysanız `TRUSTED_PROXY_HOPS` değerini proxy sayısına ayarlayın (Render'da otomatik `1`); aksi halde tüm kullanıcılar proxy IP'si altında tek sayılır.
 *   Kayıt sırasında e-posta kullanımda ise 400 döner (e-posta doğrulaması yoktur).
 *   `backend/requirements.txt` içinde `bcrypt==3.2.0` sabitlenmiştir (passlib 1.7.4 uyumu).
 *   Şema değişiklikleri için migration aracı yoktur; `init_db` yalnızca eksik tabloları ve `users` sütunlarını ekler (mevcut veritabanlarında `token_version` sütunu açılışta otomatik eklenir; yalnızca PostgreSQL).
