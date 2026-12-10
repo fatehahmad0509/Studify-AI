@@ -39,3 +39,7 @@
 - AUD3-005: Hiç bildirim gönderilmediği halde izin isteyen `Notification.requestPermission` kodu kaldırıldı (`frontend/index.html`).
 - AUD3-006: README güvenlik/yapı bölümleri güncellendi (IP login sınırı, timeout, gövde sınırı notu, changes.md/pytest.ini).
 - Açık: CSP `unsafe-inline` (satır içi onclick'ler), bağımlılık sabitleme/lockfile, 47 impeccable tasarım bulgusu (kontrast vb.) incelenmedi.
+
+## 2026-12-10 — BUG-001 düzeltmesi (frontend geri yüklendi)
+- BUG-001: `635894c` yalnızca bildirim izni kodunu kaldıracakken `frontend/index.html`'den 529 satır silmişti (flashcard, soru çözücü, özet, quiz, koç, OCR, flip kart, `refreshProfile`, `handleQuotaError`, `registerSW`). Dosya `ec4f41f` sürümünden geri yüklendi; yalnızca `Notification.requestPermission` bloğu çıkarıldı. Önceki AUD3-005 kaydı bu silmeyi yanlış tanımlıyordu.
+- Testler: JS sözdizimi kontrolü (node --check) PASSED. Frontend için otomatik test yok; tarayıcıda denenmedi (NOT RUN).
