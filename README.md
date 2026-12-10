@@ -43,11 +43,13 @@ Studify-AI/
 │   ├── gamification_service.py  # XP, seviye, seri, lider tablosu
 │   ├── gemini_service.py        # Gemini entegrasyonu ve çıktı doğrulama
 │   ├── upload_utils.py          # Resim yükleme sınırları
-│   ├── rate_limit.py            # Giriş denemesi sınırlayıcı
+│   ├── rate_limit.py            # Giriş/kayıt sınırlayıcı
 │   ├── timeutil.py              # Tek saat dilimi (Europe/Istanbul)
 │   └── routes/                  # auth, flashcards, quiz, summary, solver, coach, profile
 ├── frontend/                    # index.html, manifest.json, sw2.js, icons/
 ├── tests/                       # pytest testleri
+├── changes.md                   # Denetim/değişiklik kaydı
+├── pytest.ini
 └── .env.example
 ```
 
@@ -101,9 +103,11 @@ Testler geçici bir SQLite veritabanı ve demo Gemini modu kullanır; gerçek a�
 
 ## 🔒 Güvenlik notları
 
-*   Giriş denemeleri e-posta başına 15 dakikada 10 başarısız deneme ile sınırlıdır. Sınırlayıcı bellek içidir (tek süreç); birden fazla instance varsa IP bazlı sınırlamayı reverse proxy'de yapın.
+*   Giriş denemeleri e-posta başına 15 dakikada 10, IP başına 15 dakikada 30 başarısız deneme ile sınırlıdır. Sınırlayıcı bellek içidir (tek süreç); birden fazla instance varsa IP bazlı sınırlamayı reverse proxy'de yapın.
 *   JWT, tarayıcıda `localStorage`'da tutulur ve 24 saat geçerlidir. "Çıkış" düğmesi `POST /api/auth/logout` ile kullanıcının tüm mevcut tokenlarını sunucuda geçersiz kılar (`users.token_version`); tek tek token iptali veya parola değişiminde otomatik iptal yoktur.
 *   Yüklenen resimlerin türü yalnızca `Content-Type` başlığına göre değil, dosya başlığındaki magic byte'lara göre de doğrulanır (JPEG, PNG, WEBP, HEIC/HEIF).
+*   Gemini çağrıları 60 sn ile sınırlıdır. İstek gövdesi sınırı (6 MB) yalnızca `Content-Length` olan isteklerde uygulanır; chunked istekler için reverse proxy'de de sınır koyun.
+*   `GEMINI_API_KEY` yoksa uygulama demo modda açılır ve başlangıçta uyarı loglar; production'da gerçek anahtar verin.
 *   Eski günlük kota satırları açılışta ve her 6 saatte bir silinir.
 *   Kayıt denemeleri IP başına saatte 5 ile sınırlıdır (`REGISTER_MAX_PER_HOUR`); sınırlayıcı bellek içidir. Reverse proxy arkasındaysanız `TRUSTED_PROXY_HOPS` değerini proxy sayısına (ör. Render için `1`) ayarlayın; aksi halde tüm kullanıcılar proxy IP'si altında tek sayılır.
 *   Kayıt sırasında e-posta kullanımda ise 400 döner (e-posta doğrulaması yoktur).

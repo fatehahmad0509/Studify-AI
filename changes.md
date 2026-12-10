@@ -30,3 +30,12 @@
 - Temizlik: `gemini_service.py` içinde yanlış yerdeki yorum düzeltildi.
 - Açık bırakılanlar: SEC-B (`TRUSTED_PROXY_HOPS` varsayılanı 0; proxy arkasında elle ayarlanmalı), SEC-D (Gemini timeout), SEC-E, SEC-F.
 - Testler: 2 yeni test (`tests/test_api.py`). Sonuç: 27 passed.
+
+## 2026-12-10 — Denetim turu 3 (yeni ID'ler: AUD3-*; eski SEC-A/C/D ve BUG-A etiketleri tekrar kullanılmıştı)
+- AUD3-001: `GEMINI_API_KEY` eksikken demo moda sessiz düşme artık başlangıçta uyarı logluyor (`backend/gemini_service.py`). Fail-closed yapılmadı: mevcut dağıtımı bozabilir.
+- AUD3-002: Gemini çağrılarına 60 sn timeout (`asyncio.wait_for`) (`backend/gemini_service.py`). Önceki "SEC-D (Gemini timeout)" bununla kapandı.
+- AUD3-003: `TRUSTED_PROXY_HOPS=0` iken `X-Forwarded-For` görülürse tek seferlik uyarı logu (`backend/rate_limit.py`).
+- AUD3-004: `Strict-Transport-Security` başlığı eklendi (`backend/main.py`).
+- AUD3-005: Hiç bildirim gönderilmediği halde izin isteyen `Notification.requestPermission` kodu kaldırıldı (`frontend/index.html`).
+- AUD3-006: README güvenlik/yapı bölümleri güncellendi (IP login sınırı, timeout, gövde sınırı notu, changes.md/pytest.ini).
+- Açık: CSP `unsafe-inline` (satır içi onclick'ler), bağımlılık sabitleme/lockfile, 47 impeccable tasarım bulgusu (kontrast vb.) incelenmedi.

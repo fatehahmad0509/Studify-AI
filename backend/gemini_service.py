@@ -1,5 +1,6 @@
 import asyncio
 import json
+import logging
 import re
 
 from google import genai
@@ -9,6 +10,10 @@ from youtube_transcript_api import YouTubeTranscriptApi
 from .config import get_settings
 
 settings = get_settings()
+logger = logging.getLogger("studify")
+
+# Gemini çağrısı için üst süre (saniye); takılan çağrı isteği sonsuza dek bekletmesin.
+GEMINI_TIMEOUT = 60
 
 _FENCE_RE = re.compile(r"```(?:json)?\s*(.*?)```", re.DOTALL | re.IGNORECASE)
 _YOUTUBE_ID_RE = re.compile(r"(?:v=|youtu\.be/|/v/|/embed/|/shorts/)([A-Za-z0-9_-]{11})")
@@ -56,10 +61,15 @@ class GeminiService:
         api_key = settings.gemini_api_key.strip()
         self.client = genai.Client(api_key=api_key) if api_key not in _DEMO_KEYS else None
         self.model_name = "gemini-3.1-flash-lite"
+        if not self.client:
+            logger.warning("GEMINI_API_KEY ayarlı değil: uygulama DEMO modda çalışıyor, sahte yanıtlar döner. Production'da gerçek anahtar verin.")
 
     async def _generate(self, contents) -> str:
         try:
-            res = await self.client.aio.models.generate_content(model=self.model_name, contents=contents)
+            res = await asyncio.wait_for(
+                self.client.aio.models.generate_content(model=self.model_name, contents=contents),
+                timeout=GEMINI_TIMEOUT,
+            )
             text = res.text
         except Exception as exc:
             raise AIServiceError("Yapay zekâ servisine ulaşılamadı.") from exc

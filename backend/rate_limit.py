@@ -1,3 +1,4 @@
+import logging
 import time
 from collections import defaultdict, deque
 
@@ -47,9 +48,19 @@ class FailureLimiter:
         self._hits.pop(key, None)
 
 
+_warned_proxy = False
+
+
 def client_ip(request, trusted_proxy_hops: int) -> str:
     """İstemci IP'si. Proxy arkasındaysa X-Forwarded-For'un sondan N. girdisi (proxy'nin eklediği) kullanılır;
     soldaki girdiler istemci tarafından sahtelenebildiği için güvenilmez."""
+    global _warned_proxy
+    if trusted_proxy_hops == 0 and not _warned_proxy and request.headers.get("x-forwarded-for"):
+        _warned_proxy = True
+        logging.getLogger("studify").warning(
+            "X-Forwarded-For görüldü ama TRUSTED_PROXY_HOPS=0: tüm kullanıcılar proxy IP'si altında tek sayılır. "
+            "Proxy arkasındaysanız TRUSTED_PROXY_HOPS ayarlayın (Render için 1)."
+        )
     if trusted_proxy_hops > 0:
         parts = [p.strip() for p in request.headers.get("x-forwarded-for", "").split(",") if p.strip()]
         if len(parts) >= trusted_proxy_hops:
