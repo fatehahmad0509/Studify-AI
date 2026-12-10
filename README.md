@@ -111,7 +111,7 @@ Testler geçici bir SQLite veritabanı ve demo Gemini modu kullanır; gerçek a�
 *   Eski günlük kota satırları açılışta ve her 6 saatte bir silinir.
 *   Kayıt denemeleri IP başına saatte 5 ile sınırlıdır (`REGISTER_MAX_PER_HOUR`); sınırlayıcı bellek içidir. Render dışında bir reverse proxy arkasındaysanız `TRUSTED_PROXY_HOPS` değerini proxy sayısına ayarlayın (Render'da otomatik `1`); aksi halde tüm kullanıcılar proxy IP'si altında tek sayılır.
 *   Kayıt sırasında e-posta kullanımda ise 400 döner (e-posta doğrulaması yoktur).
-*   `backend/requirements.txt` içinde `bcrypt==3.2.0` sabitlenmiştir (passlib 1.7.4 uyumu).
+*   `backend/requirements.txt` içinde `bcrypt==3.2.0` sabitlenmiştir (`passlib` ile uyumlu sürüm; yükseltmeden önce parola doğrulamasını test edin).
 *   Şema değişiklikleri için migration aracı yoktur; `init_db` yalnızca eksik tabloları ve `users` sütunlarını ekler (mevcut veritabanlarında `token_version` sütunu açılışta otomatik eklenir; yalnızca PostgreSQL).
 
 ---

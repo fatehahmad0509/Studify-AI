@@ -2559,7 +2559,7 @@ body {
                     'Authorization': token ? `Bearer ${token}` : '',
                 },
             });
-            if (res.status === 401 && !endpoint.startsWith('/auth/')) { App.logout(); throw new Error('Oturum süresi doldu'); }
+            if (res.status === 401 && !endpoint.startsWith('/auth/')) { App.logout(false); throw new Error('Oturum süresi doldu'); }
             if (!res.ok) {
                 const data = await res.json().catch(() => ({}));
                 throw { status: res.status, data };
@@ -2578,7 +2578,7 @@ body {
                 },
                 body: JSON.stringify(body),
             });
-            if (res.status === 401 && !endpoint.startsWith('/auth/')) { App.logout(); throw new Error('Oturum süresi doldu'); }
+            if (res.status === 401 && !endpoint.startsWith('/auth/')) { App.logout(false); throw new Error('Oturum süresi doldu'); }
             if (res.status === 429) {
                 const data = await res.json().catch(() => ({}));
                 throw { status: 429, data: data.detail || data };
@@ -2600,7 +2600,7 @@ body {
                 },
                 body: formData,
             });
-            if (res.status === 401 && !endpoint.startsWith('/auth/')) { App.logout(); throw new Error('Oturum süresi doldu'); }
+            if (res.status === 401 && !endpoint.startsWith('/auth/')) { App.logout(false); throw new Error('Oturum süresi doldu'); }
             if (res.status === 429) {
                 const data = await res.json().catch(() => ({}));
                 throw { status: 429, data: data.detail || data };
@@ -2635,8 +2635,11 @@ body {
         // BAŞLATMA — Splash Screen ile Cold Start Yönetimi
         // -------------------------------------------
         async init() {
-            this.bindEvents();
-            this.registerSW();
+            if (!this._booted) {  // yeniden denemelerde olay dinleyicileri tekrar eklenmesin
+                this._booted = true;
+                this.bindEvents();
+                this.registerSW();
+            }
 
             const token = localStorage.getItem(CONFIG.TOKEN_KEY);
             if (!token) {
@@ -2656,12 +2659,18 @@ body {
                 this.hideSplash();
                 this.showApp();
             } catch (err) {
-                // Token geçersiz veya sunucu hatası
                 console.warn('Profil yüklenemedi:', err);
-                localStorage.removeItem(CONFIG.TOKEN_KEY);
-                localStorage.removeItem(CONFIG.USER_KEY);
-                this.hideSplash();
-                this.showAuth();
+                if (err instanceof Error && err.message === 'Oturum süresi doldu') {
+                    // api.get zaten oturumu kapattı ve giriş ekranını gösterdi
+                    this.hideSplash();
+                } else if ((this._initRetries = (this._initRetries || 0) + 1) <= 5) {
+                    // Sunucu/ağ hatası (ör. veritabanı cold start): oturumu silmeden tekrar dene
+                    $('splash-status').textContent = 'Sunucuya ulaşılamadı, tekrar deneniyor...';
+                    setTimeout(() => this.init(), 3000);
+                } else {
+                    this.hideSplash();
+                    this.showAuth();
+                }
             }
         },
 
@@ -2863,10 +2872,11 @@ body {
             this.logout();
         },
 
-        logout() {
+        /** clearCards=false: oturum süresi dolduğunda kartlar yalnızca tarayıcıda olduğu için silinmez */
+        logout(clearCards = true) {
             localStorage.removeItem(CONFIG.TOKEN_KEY);
             localStorage.removeItem(CONFIG.USER_KEY);
-            localStorage.removeItem('local_flashcards');
+            if (clearCards) localStorage.removeItem('local_flashcards');
             this.user = null;
             this.quotas = null;
             this.chatHistory = [];
@@ -3094,10 +3104,6 @@ body {
                         clearInterval(this.pomodoroInterval);
                         this.pomodoroRunning = false;
                         $('pomodoro-btn').textContent = 'Yeni Seans Başlat';
-                        // Bildirim
-                        if ('Notification' in window && Notification.permission === 'granted') {
-                            new Notification('Studify ⏰', { body: 'Pomodoro seansın tamamlandı! Harika iş çıkardın!' });
-                        }
                     }
                 }, 1000);
             }

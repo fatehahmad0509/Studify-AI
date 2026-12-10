@@ -48,3 +48,11 @@
 - ARCH-001: `TRUSTED_PROXY_HOPS` ayarlanmamışsa Render'da (`RENDER` ortam değişkeni) otomatik 1 oluyor; aksi halde 0. Açıkça verilen değer her zaman önceliklidir. Böylece Render'da tüm kullanıcılar tek IP sayılıp kayıt/giriş sınırlarının siteyi kilitlemesi engellenir (`backend/config.py`, `.env.example`, `README.md`).
 - Bağımlılıklar `==` ile sabitlendi; geçişli bağımlılıklar için `backend/requirements.lock` eklendi (Python 3.12.10 ile üretildi).
 - Testler: yeni `test_proxy_hops_default_depends_on_render`; sonuç aşağıdaki çalıştırmada doğrulandı.
+
+## 2026-12-10 — Denetim turu 4 (AUD4-*)
+- AUD4-001 (MEDIUM): Oturum süresi dolunca (JWT 24 sa) `logout()` `local_flashcards`'ı da siliyordu; kartlar yalnızca tarayıcıda olduğundan kullanıcı kartlarını kaybediyordu. Artık yalnızca kullanıcı çıkışında silinir (`logout(clearCards)`), süre dolumunda korunur (`frontend/index.html`).
+- AUD4-002 (MEDIUM): Açılışta `/profile/` herhangi bir hata verince (5xx, ağ, veritabanı cold start) token siliniyordu; kullanıcı gereksiz yere çıkış yapıyordu. Artık yalnızca 401'de çıkış yapılır, diğer hatalarda 3 sn arayla 5 kez tekrar denenir.
+- AUD4-003: Hiç izin istenmediği için ölü olan `Notification` dalı Pomodoro'dan kaldırıldı.
+- AUD4-004: README'deki yanlış "passlib 1.7.4 uyumu" ifadesi düzeltildi (requirements `passlib==1.9.6` sabitliyor).
+- Önceki kayıttaki "sonuç aşağıdaki çalıştırmada doğrulandı" notu: bu turda `pytest` 28 passed.
+- Testler: `pytest` 28 passed; `node --check` JS PASSED. Tarayıcıda denenmedi (NOT RUN).
